@@ -8,15 +8,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <title>KVN Manager</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
-<script src="assets/js/kvn-bg.js" defer></script>
+<script src="assets/js/kvn-bg.js" defer data-calm></script>
 <style>
 :root{
   --wine:#6b1637;--wine-deep:#3d0d21;--wine-soft:#8a2050;
   --marigold:#e8a52e;--marigold-deep:#c48317;--gold:#d4af37;--gold-soft:#f0d689;
   --bg:#fdf5e6;--ivory:#fffbf2;--line:#f0dfb7;--ink:#2a1620;--muted:#6f5b62;
-  --ok:#3f7a2a;--info:#2f6690;
+  --ok:#3f7a2a;--info:#2f6690;--danger:#a2361e;
   --ease:cubic-bezier(.16,1,.3,1);
-  --glass:rgba(255,251,242,.82);
+  --glass:rgba(255,251,242,.84);
 }
 *{box-sizing:border-box}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
@@ -30,22 +30,30 @@ button{font:inherit;color:inherit}
 h1,h2,h3,.serif{font-family:'Fraunces',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
 .muted{color:var(--muted)}
 .small{font-size:.82rem;color:var(--muted);line-height:1.6}
+.h2{font-size:1.6rem;color:var(--wine)}
 label.lbl{display:block;font:800 .64rem 'Manrope',sans-serif;color:var(--muted);margin:14px 0 6px;letter-spacing:.14em;text-transform:uppercase}
 input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font:500 16px 'Manrope',sans-serif;background:#fff;color:var(--ink);transition:border-color .2s,box-shadow .2s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine);box-shadow:0 0 0 4px rgba(107,22,55,.1)}
+input:disabled,select:disabled,textarea:disabled{background:#f7f1e4;color:var(--muted)}
 textarea{min-height:80px;resize:vertical}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(135deg,var(--wine),var(--wine-soft));color:var(--bg);font:800 .76rem 'Manrope',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s,background .3s;box-shadow:0 8px 18px rgba(107,22,55,.22);text-decoration:none;white-space:nowrap}
 .btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(107,22,55,.3)}
-.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .btn svg{width:16px;height:16px;flex-shrink:0}
 .btn.light{background:#fff;color:var(--wine);border:1px solid var(--line);box-shadow:none}
 .btn.light:hover{border-color:var(--marigold);background:#fffaf0}
 .btn.gold{background:linear-gradient(135deg,var(--marigold),var(--gold-soft));color:var(--wine-deep);box-shadow:0 8px 18px rgba(232,165,46,.3)}
 .btn.green{background:#25D366;color:#fff;box-shadow:none}
+.btn.danger{background:linear-gradient(135deg,#a2361e,#c2512f);box-shadow:0 8px 18px rgba(162,54,30,.25)}
 .btn.icon{width:42px;height:42px;padding:0;border-radius:50%}
 .btn.sm{padding:8px 12px;font-size:.66rem;border-radius:10px}
+.btn.big{padding:16px 20px;font-size:.82rem;border-radius:14px}
 .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+.btn.light .spin{border-color:rgba(107,22,55,.2);border-top-color:var(--wine)}
 @keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.banner{padding:12px 16px;border-radius:14px;background:#fff6e0;border:1px solid #f1d48d;color:#7a5410;font-size:.84rem;margin-bottom:14px;line-height:1.5}
+.banner b{color:var(--wine)}
 
 /* LOGIN */
 .login-wrap{min-height:calc(100dvh - 60px);display:grid;place-items:center}
@@ -53,52 +61,109 @@ textarea{min-height:80px;resize:vertical}
 .login .logo{width:96px;height:96px;border-radius:50%;margin:0 auto 16px;background:#fff;padding:6px;box-shadow:0 0 0 8px rgba(232,165,46,.12),0 18px 40px rgba(61,13,33,.18)}
 .login h1{font-size:2rem;color:var(--wine);margin-bottom:4px}
 .login h1 em{color:var(--marigold-deep)}
-.login form{text-align:left;margin-top:14px}
+.login form{text-align:left;margin-top:16px}
+.login .btn{width:100%;margin-top:16px;padding:15px}
+.otp{letter-spacing:.5em;text-align:center;font:800 1.5rem 'Manrope';padding:12px}
+.linkbtn{background:none;border:0;color:var(--wine);font:700 .8rem 'Manrope';cursor:pointer;padding:10px 0;text-decoration:underline;text-underline-offset:3px}
+.login-foot{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
 .pw{position:relative}
 .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font:700 .7rem 'Manrope';letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:8px}
-.login .btn{width:100%;margin-top:18px;padding:14px}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.msg{padding:11px 13px;border-radius:10px;margin-top:12px;font-size:.84rem;line-height:1.5}
+.msg.err{background:#fbe9ec;color:#8a2050;border:1px solid #eecad0}
+.msg.ok{background:#f2f7ea;color:#3f6a24;border:1px solid #d5e4bf}
 
 /* TOP BAR */
 .top{position:sticky;top:10px;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;margin-bottom:14px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand img{width:46px;height:46px;border-radius:50%;background:#fff;padding:3px;border:1px solid var(--line);flex-shrink:0}
-.brand b{display:block;font:500 1.12rem 'Fraunces',Georgia,serif;color:var(--wine-deep);white-space:nowrap}
+.brand img{width:44px;height:44px;border-radius:50%;background:#fff;padding:3px;border:1px solid var(--line);flex-shrink:0}
+.brand b{display:block;font:500 1.1rem 'Fraunces',Georgia,serif;color:var(--wine-deep);white-space:nowrap}
 .brand small{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted)}
 .live{width:8px;height:8px;border-radius:50%;background:#b9b0a0}
-.live.on{background:#3fb950;box-shadow:0 0 0 0 rgba(63,185,80,.6);animation:livep 2s infinite}
-@keyframes livep{70%{box-shadow:0 0 0 8px rgba(63,185,80,0)}100%{box-shadow:0 0 0 0 rgba(63,185,80,0)}}
+.live.on{background:#3fb950;animation:livep 2s infinite}
+@keyframes livep{0%{box-shadow:0 0 0 0 rgba(63,185,80,.6)}70%{box-shadow:0 0 0 8px rgba(63,185,80,0)}100%{box-shadow:0 0 0 0 rgba(63,185,80,0)}}
 .tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(107,22,55,.06);margin-left:auto}
-.tabs button{position:relative;border:0;background:none;padding:10px 16px;border-radius:11px;cursor:pointer;font:800 .72rem 'Manrope',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);transition:.3s var(--ease);display:flex;align-items:center;gap:8px}
-.tabs button svg{width:16px;height:16px}
+.tabs button{position:relative;border:0;background:none;padding:10px 14px;border-radius:11px;cursor:pointer;font:800 .7rem 'Manrope',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);transition:.3s var(--ease);display:flex;align-items:center;gap:8px}
+.tabs button svg{width:17px;height:17px}
 .tabs button:hover{color:var(--wine)}
 .tabs button.active{background:linear-gradient(135deg,var(--wine),var(--wine-soft));color:#fff;box-shadow:0 6px 16px rgba(107,22,55,.25)}
 .badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--marigold);color:var(--wine-deep);font:800 .62rem 'Manrope';display:inline-grid;place-items:center}
 .badge:empty{display:none}
-.top-actions{display:flex;gap:6px}
+.me{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px 4px 4px;cursor:pointer;transition:.3s}
+.me:hover{border-color:var(--marigold)}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--wine),var(--wine-soft));color:var(--gold-soft);font:800 .8rem 'Manrope';flex-shrink:0}
+.me span{font:700 .74rem 'Manrope';text-align:left;line-height:1.15}
+.me span small{display:block;color:var(--muted);font-weight:600;text-transform:capitalize}
 
-/* STATS */
+/* TODAY */
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:4px 2px 14px}
+.hello h1{font-size:2rem;color:var(--wine)}
+.hello h1 em{color:var(--marigold-deep)}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.daycards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.daycard{padding:18px}
+.daycard h3{font-size:1.25rem;color:var(--wine);display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.daycard h3 small{font:700 .72rem 'Manrope';color:var(--muted)}
+.slotrow{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line);margin-top:8px;cursor:pointer;transition:.3s var(--ease)}
+.slotrow:hover{border-color:var(--marigold);transform:translateX(3px)}
+.slotrow .si{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;background:#fff3d6;color:var(--marigold-deep)}
+.slotrow.booked .si{background:linear-gradient(135deg,var(--wine),var(--wine-soft));color:var(--gold-soft)}
+.slotrow .si svg{width:22px;height:22px}
+.slotrow .tx{flex:1;min-width:0}
+.slotrow .tx b{display:block;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slotrow .tx small{color:var(--muted);font-size:.78rem}
+.slotrow .free{font:800 .62rem 'Manrope';letter-spacing:.1em;text-transform:uppercase;color:#9a6510;background:#fff3d6;padding:5px 9px;border-radius:99px}
+.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.attn{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line);margin-top:8px;cursor:pointer;transition:.3s var(--ease)}
+.attn:hover{border-color:var(--marigold)}
+.attn .n{min-width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:800 1rem 'Manrope';color:#fff;background:var(--c,var(--marigold-deep));flex-shrink:0;padding:0 6px}
+.attn .tx{flex:1;font-size:.88rem;font-weight:600;min-width:0}
+.attn .tx small{display:block;color:var(--muted);font-weight:500;font-size:.76rem}
+.allgood{display:flex;gap:12px;align-items:center;padding:16px;border-radius:14px;background:#f2f7ea;color:#3f6a24;font-weight:600;font-size:.9rem;margin-top:8px}
+.week{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.wk{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);cursor:pointer}
+.wk .d{text-align:center;line-height:1.05}
+.wk .d b{display:block;font:500 1.3rem 'Fraunces',Georgia,serif;color:var(--wine)}
+.wk .d small{font:800 .56rem 'Manrope';letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.wk .ss{display:flex;flex-direction:column;gap:3px;min-width:0}
+.wk .ss span{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk .ss span i{font-style:normal;font:800 .56rem 'Manrope';letter-spacing:.08em;padding:2px 6px;border-radius:5px;margin-right:6px;background:#fff3d6;color:#9a6510}
+.wk .ss span i.pm{background:var(--wine);color:#fde9be}
+.sec-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sec-h h3{font-size:1.2rem;color:var(--wine)}
+
+/* LOG */
+.log{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(240,223,183,.7);align-items:flex-start}
+.log:last-child{border-bottom:0}
+.log .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;background:var(--bgc,#f6efe0);color:var(--c,var(--muted))}
+.log .ic svg{width:17px;height:17px}
+.log .tx{flex:1;min-width:0;font-size:.86rem;line-height:1.45}
+.log .tx b{font-weight:700}
+.log .meta{font-size:.72rem;color:var(--muted);margin-top:2px}
+.log .why{margin-top:5px;font-size:.78rem;background:#fff6e0;border-left:3px solid var(--marigold);padding:5px 9px;border-radius:0 8px 8px 0;color:#6b4a0e}
+.log .go{font:700 .72rem 'Manrope';color:var(--wine);background:none;border:0;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px}
+.log-day{font:800 .64rem 'Manrope';letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:18px 4px 4px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filters input[type=date]{width:auto;min-height:40px;padding:6px 10px;font-size:.86rem}
+.filters select{width:auto;min-height:40px;padding:6px 10px;font-size:.86rem}
+
+/* CALENDAR */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
-.stat{padding:16px 18px;display:flex;gap:14px;align-items:center;cursor:default;transition:transform .35s var(--ease)}
+.stat{padding:16px 18px;display:flex;gap:14px;align-items:center;transition:transform .35s var(--ease)}
 .stat:hover{transform:translateY(-2px)}
 .stat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(135deg,var(--wine),var(--wine-soft));color:var(--gold-soft)}
 .stat .ic svg{width:20px;height:20px}
 .stat b{display:block;font:500 1.5rem 'Fraunces',Georgia,serif;color:var(--wine);line-height:1.1}
-.stat span{font-size:.74rem;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{font-size:.74rem;color:var(--muted);display:block}
 .stat .meta{min-width:0}
 .stat.clickable{cursor:pointer}
-
-/* CALENDAR */
 .cal-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,.75fr);gap:14px;align-items:start}
 .cal-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .month{flex:1;text-align:center;font:400 1.7rem 'Fraunces',Georgia,serif;color:var(--wine)}
 .month small{display:block;font:800 .6rem 'Manrope';letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
-.week,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.week div{text-align:center;color:var(--muted);font:800 .62rem 'Manrope';padding:6px 0;letter-spacing:.14em;text-transform:uppercase}
+.wkh,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wkh div{text-align:center;color:var(--muted);font:800 .62rem 'Manrope';padding:6px 0;letter-spacing:.14em;text-transform:uppercase}
 .days{transition:opacity .25s var(--ease),transform .35s var(--ease)}
 .days.out{opacity:0;transform:translateY(6px)}
-.days.loading .dc{animation:pulse 1.1s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.45}}
 .day{position:relative;min-height:94px;border:1px solid transparent;border-radius:14px;background:rgba(255,255,255,.55);padding:8px 6px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:background .25s,border-color .25s,transform .3s var(--ease),box-shadow .3s;text-align:center;overflow:hidden}
 .day:hover{background:#fff;border-color:var(--line);transform:translateY(-2px);box-shadow:0 10px 22px rgba(61,13,33,.08)}
 .day.sel{border-color:var(--wine);background:#fff;box-shadow:0 0 0 3px rgba(107,22,55,.12),0 10px 24px rgba(61,13,33,.1)}
@@ -124,6 +189,8 @@ textarea{min-height:80px;resize:vertical}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
 .cal-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.jump{display:flex;gap:6px;align-items:center}
+.jump input{width:auto;min-height:38px;padding:6px 10px;font-size:.86rem}
 
 /* EDITOR */
 #editor{position:sticky;top:96px;max-height:calc(100dvh - 110px);overflow:auto;overscroll-behavior:contain}
@@ -132,9 +199,10 @@ textarea{min-height:80px;resize:vertical}
 .ed-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:-20px -20px 16px;padding:20px;background:linear-gradient(150deg,var(--wine-deep),var(--wine));color:#fff;border-radius:20px 20px 0 0;position:sticky;top:-20px;z-index:3}
 .ed-head small{font:800 .6rem 'Manrope';letter-spacing:.26em;text-transform:uppercase;color:var(--gold-soft)}
 .ed-head h2{font-size:1.45rem;margin-top:4px}
-.ed-head .tagrow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tagrow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .tagx{font:700 .66rem 'Manrope';padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.12);color:#fde9be}
 .ed-close{display:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:1.3rem;flex-shrink:0}
+.ro{font-size:.8rem;background:#eef5fb;color:var(--info);padding:10px 12px;border-radius:12px;margin-bottom:10px}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff}
 .switch b{font-size:.9rem}
 .switch small{display:block;font-size:.74rem;color:var(--muted)}
@@ -144,31 +212,49 @@ textarea{min-height:80px;resize:vertical}
 .tog span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:.35s var(--ease)}
 .tog input:checked+span{background:linear-gradient(135deg,var(--marigold),var(--gold))}
 .tog input:checked+span::after{transform:translateX(20px)}
+.tog input:disabled+span{opacity:.5}
 .slot{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;transition:border-color .3s,box-shadow .3s}
 .slot.booked{border-color:rgba(107,22,55,.35);box-shadow:0 8px 20px rgba(107,22,55,.08)}
+.slot.cancelling{border-color:#e0a48f;box-shadow:0 8px 20px rgba(162,54,30,.1)}
 .slot-top{display:flex;align-items:center;gap:12px;padding:12px 14px}
 .slot-top .si{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#fff3d6;color:var(--marigold-deep);flex-shrink:0;transition:.3s}
 .slot.booked .si{background:linear-gradient(135deg,var(--wine),var(--wine-soft));color:var(--gold-soft)}
 .slot-top .si svg{width:20px;height:20px}
 .slot-top b{flex:1;font-size:.95rem}
+.slot-top b small{display:block;font:700 .66rem 'Manrope';color:var(--muted);letter-spacing:.06em}
 .seg{display:flex;padding:3px;border-radius:11px;background:#f6efe0;gap:2px}
 .seg button{border:0;background:none;padding:8px 12px;border-radius:9px;font:800 .64rem 'Manrope';letter-spacing:.08em;text-transform:uppercase;cursor:pointer;color:var(--muted);transition:.25s var(--ease)}
+.seg button:disabled{cursor:not-allowed}
 .seg button.on[data-v=available]{background:linear-gradient(135deg,var(--marigold),var(--gold-soft));color:var(--wine-deep)}
 .seg button.on[data-v=booked]{background:linear-gradient(135deg,var(--wine),var(--wine-soft));color:#fff}
 .slot-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
-.slot.booked .slot-body{grid-template-rows:1fr}
+.slot.booked .slot-body,.slot.cancelling .slot-body{grid-template-rows:1fr}
 .slot-body>div{overflow:hidden}
 .slot-fields{padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.slot.cancelling .slot-fields{display:none}
 .slot-fields .full{grid-column:1/-1}
 .slot-fields label.lbl{margin-top:8px}
+.balance{grid-column:1/-1;margin-top:10px;display:flex;justify-content:space-between;font-size:.8rem;padding:8px 12px;border-radius:10px;background:#fbf4e4}
+.balance b{color:var(--wine)}
+.balance.due b{color:var(--danger)}
 .link-note{grid-column:1/-1;margin-top:10px;font-size:.74rem;color:var(--info);background:#eef5fb;border-radius:9px;padding:8px 10px}
+.slot-actions{grid-column:1/-1;margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.cancel-box{display:none;padding:0 14px 14px}
+.slot.cancelling .cancel-box{display:block}
+.cancel-box .warn{margin-bottom:8px}
+.reasons{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.reasons button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font:700 .74rem 'Manrope';cursor:pointer;transition:.2s}
+.reasons button.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+.warn{font-size:.78rem;color:var(--danger);background:#fdeee9;border-radius:9px;padding:8px 10px;line-height:1.45}
 .date-enq{margin-top:14px}
-.date-enq h4{margin:0 0 8px;font:800 .64rem 'Manrope';letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.date-enq h4,.day-log h4{margin:0 0 8px;font:800 .64rem 'Manrope';letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .mini{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:6px;font-size:.82rem}
 .mini .who{flex:1;min-width:0}
 .mini .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .who small{color:var(--muted)}
-.save-bar{position:sticky;bottom:-20px;margin:16px -20px -20px;padding:14px 20px;background:linear-gradient(180deg,rgba(255,251,242,.6),var(--ivory) 30%);display:flex;gap:8px;align-items:center;border-radius:0 0 20px 20px}
+.day-log{margin-top:18px}
+.day-log .log{padding:8px 0}
+.save-bar{position:sticky;bottom:-20px;margin:16px -20px -20px;padding:14px 20px;background:linear-gradient(180deg,rgba(255,251,242,.6),var(--ivory) 30%);display:flex;gap:8px;align-items:center;border-radius:0 0 20px 20px;z-index:3}
 .save-bar .btn{flex:1}
 .dirty{font-size:.72rem;color:var(--marigold-deep);font-weight:700;display:none}
 .dirty.on{display:block}
@@ -188,7 +274,7 @@ textarea{min-height:80px;resize:vertical}
 .enq-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
 .enq{padding:16px 16px 14px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 16px rgba(61,13,33,.05);display:flex;flex-direction:column;gap:10px;animation:rise .5s var(--ease) both;position:relative;overflow:hidden}
 .enq::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--marigold))}
-.enq.resolved{opacity:.66}
+.enq.resolved{opacity:.7}
 .enq-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .enq-top b{font-size:1.02rem}
 .enq-top small{display:block;color:var(--muted);font-size:.72rem;margin-top:2px}
@@ -199,10 +285,10 @@ textarea{min-height:80px;resize:vertical}
 .enq-date .d small{font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-soft);margin-top:2px}
 .enq-date .t{flex:1;font-size:.84rem;font-weight:600}
 .enq-date .t small{display:block;font-weight:500;color:var(--muted);font-size:.74rem}
-.warn{font-size:.74rem;color:#a2361e;background:#fdeee9;border-radius:9px;padding:7px 10px}
 .enq p{margin:0;font-size:.86rem;line-height:1.55;color:var(--ink);white-space:pre-wrap;word-break:break-word}
 .enq .info{font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
 .enq .info a{color:var(--wine);font-weight:700;text-decoration:none}
+.enq .reason{font-size:.78rem;color:var(--muted);font-style:italic}
 .enq-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}
 .enq-actions select{flex:1;min-width:140px;min-height:40px;padding:8px 10px;font-size:.86rem}
 .empty-state{text-align:center;padding:50px 20px;color:var(--muted)}
@@ -212,58 +298,93 @@ textarea{min-height:80px;resize:vertical}
 .bk-group h3 span{font:800 .62rem 'Manrope';letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
 .bk{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);margin-bottom:8px;cursor:pointer;transition:.3s var(--ease)}
 .bk:hover{border-color:var(--marigold);transform:translateX(3px)}
+.bk.cx{opacity:.85;cursor:default}
+.bk.cx:hover{transform:none}
 .bk .d{text-align:center;line-height:1.05}
 .bk .d b{display:block;font:500 1.6rem 'Fraunces',Georgia,serif;color:var(--wine)}
 .bk .d small{font:800 .58rem 'Manrope';letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.bk .who{min-width:0}
 .bk .who b{display:block}
-.bk .who small{color:var(--muted);font-size:.78rem}
-.slotpill{font:800 .6rem 'Manrope';letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:99px}
+.bk .who small{color:var(--muted);font-size:.78rem;display:block}
+.bk .who .why{margin-top:4px}
+.bk .end{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.slotpill{font:800 .6rem 'Manrope';letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:99px;white-space:nowrap}
 .slotpill.morning{background:#fff3d6;color:#9a6510}.slotpill.evening{background:var(--wine);color:#fde9be}
+.ref{font:700 .66rem 'Manrope';color:var(--muted);letter-spacing:.04em}
+.due{font:800 .62rem 'Manrope';color:var(--danger)}
+.why{font-size:.76rem;background:#fff6e0;border-left:3px solid var(--marigold);padding:4px 8px;border-radius:0 8px 8px 0;color:#6b4a0e}
 
-/* TOASTS */
+/* TEAM / PROFILE */
+.team-list{display:flex;flex-direction:column;gap:8px}
+.member{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);flex-wrap:wrap}
+.member .who{flex:1;min-width:160px}
+.member .who b{display:block}
+.member .who small{color:var(--muted);font-size:.78rem}
+.member select{width:auto;min-height:40px;padding:6px 10px;font-size:.86rem}
+.member.off{opacity:.6}
+.role-help{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.role-help div{padding:12px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:.76rem;color:var(--muted);line-height:1.5}
+.role-help b{display:block;color:var(--wine);font-size:.86rem;text-transform:capitalize;margin-bottom:4px}
+.rights{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rights span{font:700 .7rem 'Manrope';padding:6px 10px;border-radius:99px;background:#f2f7ea;color:#3f6a24}
+.rights span.no{background:#f4efe6;color:#a59c90;text-decoration:line-through}
+.invite-form{display:grid;grid-template-columns:1.2fr 1.2fr 1fr .9fr auto;gap:8px;align-items:end;margin-top:10px}
+.invite-form label.lbl{margin-top:0}
+
+/* SHEET / DIALOG / TOAST */
+.dlg{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:16px;background:rgba(36,7,15,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .25s ease both}
+@keyframes fade{from{opacity:0}}
+.dlg-box{width:min(480px,100%);max-height:90dvh;overflow:auto;background:var(--ivory);border-radius:22px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:rise .4s var(--ease) both}
+.dlg-box h3{font-size:1.4rem;color:var(--wine);margin-bottom:6px}
+.dlg-box p{font-size:.88rem;color:var(--muted);line-height:1.6;margin:0 0 10px}
+.dlg-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.dlg-actions .btn{flex:1}
 .toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
-.toast{pointer-events:auto;display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:14px;background:rgba(36,7,15,.95);color:#fff;font-size:.86rem;box-shadow:0 14px 34px rgba(0,0,0,.25);animation:tin .45s var(--ease) both;max-width:360px}
+.toast{pointer-events:auto;display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:14px;background:rgba(36,7,15,.95);color:#fff;font-size:.86rem;box-shadow:0 14px 34px rgba(0,0,0,.25);animation:tin .45s var(--ease) both;max-width:380px}
 .toast.err{background:#8a2050}
 .toast.out{animation:tout .35s ease forwards}
 .toast i{width:8px;height:8px;border-radius:50%;background:var(--gold-soft);flex-shrink:0}
 @keyframes tin{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes tout{to{opacity:0;transform:translateX(30px)}}
 .scrim{display:none}
-.msg{padding:11px 13px;border-radius:10px;margin-top:12px;font-size:.84rem}
-.msg.err{background:#fbe9ec;color:#8a2050;border:1px solid #eecad0}
+.view{animation:fade .35s ease}
 
 @media(max-width:1100px){
   .stats{grid-template-columns:repeat(2,1fr)}
-  .cal-layout{grid-template-columns:1fr}
-  /* editor becomes a bottom sheet */
-  #editor{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;max-height:88dvh;border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .5s var(--ease);margin:0;box-shadow:0 -20px 60px rgba(0,0,0,.25);background:var(--ivory)}
+  .cal-layout,.grid2{grid-template-columns:1fr}
+  #editor{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;max-height:90dvh;border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .5s var(--ease);margin:0;box-shadow:0 -20px 60px rgba(0,0,0,.25);background:var(--ivory)}
   #editor.open{transform:none}
   .ed-head{border-radius:24px 24px 0 0}
   .ed-close{display:block}
   .scrim{display:block;position:fixed;inset:0;z-index:55;background:rgba(36,7,15,.45);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:.35s}
   .scrim.on{opacity:1;visibility:visible}
   .save-bar{border-radius:0;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .role-help{grid-template-columns:1fr 1fr}
+  .invite-form{grid-template-columns:1fr 1fr}
+  .invite-form .btn{grid-column:1/-1}
 }
 @media(max-width:760px){
-  .app{padding:8px 8px 90px}
-  /* backdrop-filter would make the fixed bottom tab bar position relative to the header */
+  .app{padding:8px 8px 96px}
   .top{top:6px;padding:8px 8px 8px 10px;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,251,242,.96)}
-  .brand img{width:38px;height:38px}
+  .brand img{width:36px;height:36px}
   .brand b{font-size:.98rem}
-  .tabs{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:50;margin:0;background:rgba(255,251,242,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 36px rgba(61,13,33,.18);padding:6px}
-  .tabs button{flex:1;flex-direction:column;gap:3px;padding:8px 4px;font-size:.58rem}
+  .me>span:not(.av){display:none}
+  .me{padding:3px;margin-left:auto}
+  .tabs{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:50;margin:0;background:rgba(255,251,242,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 36px rgba(61,13,33,.18);padding:5px}
+  .tabs button{flex:1;flex-direction:column;gap:3px;padding:8px 2px;font-size:.54rem;letter-spacing:.04em}
   .tabs .badge{position:absolute;top:2px;right:calc(50% - 22px)}
-  .top-actions{margin-left:auto}
-  .top-actions .txt{display:none}
+  .hello h1{font-size:1.5rem}
+  .quick{width:100%}
+  .quick .btn{flex:1}
+  .daycards{grid-template-columns:1fr}
   .stats{gap:8px}
   .stat{padding:12px;gap:10px}
   .stat .ic{width:34px;height:34px}
   .stat b{font-size:1.2rem}
-  .stat span{white-space:normal;line-height:1.3}
   .card{padding:14px}
   .month{font-size:1.3rem}
-  .week,.days{gap:3px}
-  .week div{font-size:.54rem;letter-spacing:.04em}
+  .wkh,.days{gap:3px}
+  .wkh div{font-size:.54rem;letter-spacing:.04em}
   .day{min-height:58px;padding:6px 2px 4px;border-radius:10px;gap:3px}
   .dc{width:32px;height:32px}
   .dc span{font-size:.8rem}
@@ -273,11 +394,18 @@ textarea{min-height:80px;resize:vertical}
   .mu{width:14px;height:14px;font-size:.5rem;top:2px;right:2px}
   .eq{min-width:14px;height:14px;font-size:.5rem;top:2px;left:2px;padding:0 3px}
   .enq-list{grid-template-columns:1fr}
-  .slot-fields{grid-template-columns:1fr}
+  .slot-fields{grid-template-columns:1fr 1fr}
   .toolbar select{flex:1}
-  .toasts{left:10px;right:10px;bottom:88px;align-items:stretch}
+  .toasts{left:10px;right:10px;bottom:92px;align-items:stretch}
   .ed-head{margin:-14px -14px 14px;top:-14px}
   .save-bar{margin:16px -14px -14px;bottom:-14px}
+  .bk{grid-template-columns:48px 1fr;gap:10px}
+  .bk .end{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start}
+  .role-help{grid-template-columns:1fr}
+  .invite-form{grid-template-columns:1fr}
+  .cal-foot .small{display:none}
+  .dlg{align-items:end;padding:0}
+  .dlg-box{border-radius:22px 22px 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head><body>
@@ -289,14 +417,26 @@ textarea{min-height:80px;resize:vertical}
   <div class="login glass">
     <img class="logo" src="assets/img/logo-192.webp" alt="KVN Weddings &amp; Conventions" width="96" height="96">
     <h1>KVN <em>Manager</em></h1>
-    <div class="small">Calendar, bookings &amp; enquiries</div>
-    <form id="loginForm">
+    <div class="small">Calendar, bookings, enquiries &amp; history</div>
+    <form id="otpStart">
+      <label class="lbl" for="ident">Email or mobile number</label>
+      <input id="ident" autocomplete="username" inputmode="email" placeholder="you@example.com or 98400 12345" required>
+      <button class="btn" type="submit" id="sendBtn">Send login code</button>
+    </form>
+    <form id="otpVerify" class="hidden">
+      <label class="lbl" for="code">Enter the code sent to <span id="sentTo"></span></label>
+      <input id="code" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••" required>
+      <button class="btn" type="submit" id="verifyBtn">Verify &amp; sign in</button>
+      <div class="login-foot"><button type="button" class="linkbtn" id="changeIdent">Change</button><button type="button" class="linkbtn" id="resend">Resend code</button></div>
+    </form>
+    <form id="pwForm" class="hidden">
       <label class="lbl" for="email">Email</label><input id="email" type="email" autocomplete="username" required>
       <label class="lbl" for="password">Password</label>
       <div class="pw"><input id="password" type="password" autocomplete="current-password" required><button type="button" id="pwToggle">Show</button></div>
-      <button class="btn" id="loginBtn" type="submit">Sign in</button>
-      <div id="loginMsg"></div>
+      <button class="btn" type="submit" id="loginBtn">Sign in</button>
     </form>
+    <button class="linkbtn" id="modeSwitch" type="button">Use password instead</button>
+    <div id="loginMsg"></div>
   </div>
 </div>
 
@@ -305,19 +445,36 @@ textarea{min-height:80px;resize:vertical}
   <header class="top glass">
     <div class="brand"><img src="assets/img/logo-192.webp" alt=""><div><b>KVN Manager</b><small><i class="live" id="liveDot"></i><span id="liveTxt">Connecting…</span></small></div></div>
     <nav class="tabs" role="tablist">
-      <button class="active" data-tab="calendarTab" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Calendar</button>
-      <button data-tab="enquiryTab" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/></svg>Enquiries<span class="badge" id="newBadge"></span></button>
-      <button data-tab="bookingTab" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Bookings</button>
+      <button class="active" data-tab="todayTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
+      <button data-tab="calendarTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Calendar</button>
+      <button data-tab="enquiryTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/></svg>Enquiries<span class="badge" id="newBadge"></span></button>
+      <button data-tab="bookingTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Bookings</button>
+      <button data-tab="historyTab" id="historyTabBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History</button>
     </nav>
-    <div class="top-actions">
-      <button class="btn light hidden" id="installBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="txt">Install</span></button>
-      <button class="btn light icon" id="refresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button>
-      <button class="btn light icon" id="logout" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
-    </div>
+    <button class="btn light hidden" id="installBtn" title="Install app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
+    <button class="me" id="meBtn" aria-label="My profile"><span class="av" id="meAv">K</span><span><b id="meName">—</b><small id="meRole"></small></span></button>
   </header>
+  <div id="legacyBanner" class="banner hidden"><b>Database update needed.</b> Run <code>KVN_V3_ADMIN_MIGRATION.sql</code> in Supabase to turn on the history log, cancellation reasons, roles and team logins. Everything else works as before.</div>
 
-  <!-- CALENDAR TAB -->
-  <section id="calendarTab">
+  <!-- TODAY -->
+  <section id="todayTab" class="view">
+    <div class="hello">
+      <div><div class="small" id="todayDate"></div><h1 id="greet">Welcome</h1></div>
+      <div class="quick">
+        <button class="btn gold big" id="qNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New booking</button>
+        <button class="btn light big" id="qCheck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Check a date</button>
+      </div>
+    </div>
+    <div class="daycards" id="dayCards"></div>
+    <div class="grid2">
+      <div class="card glass"><div class="sec-h"><h3>Needs attention</h3></div><div id="attention"></div>
+        <div class="sec-h" style="margin-top:18px"><h3>Next 7 days</h3><button class="btn light sm" data-tabgo="bookingTab">All bookings</button></div><div class="week" id="week"></div></div>
+      <div class="card glass" id="recentCard"><div class="sec-h"><h3>Recent activity</h3><button class="btn light sm" data-tabgo="historyTab">Full history</button></div><div id="recent"></div></div>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="calendarTab" class="view hidden">
     <div class="stats" id="stats"></div>
     <div class="cal-layout">
       <div class="card glass">
@@ -327,31 +484,32 @@ textarea{min-height:80px;resize:vertical}
           <button class="btn light sm" id="todayBtn">Today</button>
           <button class="btn light icon" id="next" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
-        <div class="week"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+        <div class="wkh"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
         <div class="days" id="days"></div>
         <div class="legend">
-          <span><i style="background:#eaa936"></i>Available</span>
+          <span><i style="background:#eaa936"></i>Free</span>
           <span><i style="background:linear-gradient(#eaa936 50%,#6b1637 50%)"></i>Half booked (top = AM)</span>
           <span><i style="background:#6b1637"></i>Booked</span>
           <span><i style="background:var(--gold)"></i>❋ Muhurtham</span>
           <span><i style="background:var(--info)"></i>Open enquiries</span>
         </div>
         <div class="cal-foot">
-          <span class="small">Tip: ← → keys change month. Click any date to edit.</span>
-          <button class="btn light sm" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export month (CSV)</button>
+          <div class="jump"><input type="date" id="jumpDate" aria-label="Go to date"><button class="btn light sm" id="jumpBtn">Go</button></div>
+          <span class="small">← → keys change month</span>
+          <button class="btn light sm perm-export" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export month</button>
         </div>
       </div>
       <aside class="card glass" id="editor" aria-live="polite">
-        <div class="ed-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/></svg><h3 class="serif" style="color:var(--wine);font-size:1.4rem">Select a date</h3><p class="small">Choose a date to update morning &amp; evening availability, booking details, muhurtham status and notes.</p></div>
+        <div class="ed-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/></svg><h3 class="serif" style="color:var(--wine);font-size:1.4rem">Select a date</h3><p class="small">Tap any date to see who's booked, add a booking, cancel or move one, and see that date's history.</p></div>
       </aside>
     </div>
   </section>
 
-  <!-- ENQUIRIES TAB -->
-  <section id="enquiryTab" class="hidden">
+  <!-- ENQUIRIES -->
+  <section id="enquiryTab" class="view hidden">
     <div class="card glass">
       <div class="toolbar">
-        <h2 class="serif" style="color:var(--wine);font-size:1.6rem;margin-right:auto">Enquiries</h2>
+        <h2 class="h2" style="margin-right:auto">Enquiries</h2>
         <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search name, phone, event, date…"></div>
         <select id="sort"><option value="new">Newest first</option><option value="date">Event date (soonest)</option></select>
       </div>
@@ -360,14 +518,54 @@ textarea{min-height:80px;resize:vertical}
     </div>
   </section>
 
-  <!-- BOOKINGS TAB -->
-  <section id="bookingTab" class="hidden">
+  <!-- BOOKINGS -->
+  <section id="bookingTab" class="view hidden">
     <div class="card glass">
       <div class="toolbar">
-        <h2 class="serif" style="color:var(--wine);font-size:1.6rem;margin-right:auto">Upcoming bookings</h2>
-        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bq" type="search" placeholder="Search bookings…"></div>
+        <h2 class="h2" style="margin-right:auto">Bookings</h2>
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bq" type="search" placeholder="Search name, phone, event, ref…"></div>
       </div>
+      <div class="chips" id="bkChips"></div>
       <div id="bookings"><div class="empty-state">Loading…</div></div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="historyTab" class="view hidden">
+    <div class="card glass">
+      <div class="toolbar">
+        <h2 class="h2" style="margin-right:auto">History log</h2>
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" type="search" placeholder="Search names, events, reasons…"></div>
+      </div>
+      <div class="chips" id="hChips"></div>
+      <div class="filters">
+        <select id="hWho"><option value="">Everyone</option></select>
+        <span class="small">From</span><input type="date" id="hFrom"><span class="small">to</span><input type="date" id="hTo">
+        <button class="btn light sm" id="hClear">Clear</button>
+        <button class="btn light sm perm-export" id="hExport" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export</button>
+      </div>
+      <div id="history"><div class="empty-state">Loading…</div></div>
+      <div style="text-align:center;margin-top:12px"><button class="btn light hidden" id="hMore">Load older</button></div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="teamTab" class="view hidden">
+    <div class="card glass">
+      <div class="toolbar"><h2 class="h2" style="margin-right:auto">Team &amp; access</h2><button class="btn light sm" data-tabgo="todayTab">Done</button></div>
+      <p class="small" style="margin-top:-4px">Each person signs in with a one-time code sent to their email or phone. Their role decides what they can do.</p>
+      <div class="role-help" id="roleHelp"></div>
+      <h3 class="serif" style="color:var(--wine);margin:22px 0 4px">Invite someone</h3>
+      <form class="invite-form" id="inviteForm">
+        <div><label class="lbl">Name</label><input id="invName" required placeholder="e.g. Suresh (Front desk)"></div>
+        <div><label class="lbl">Email</label><input id="invEmail" type="email" placeholder="name@example.com"></div>
+        <div><label class="lbl">or Mobile</label><input id="invPhone" type="tel" placeholder="98400 12345"></div>
+        <div><label class="lbl">Role</label><select id="invRole"><option value="staff">Staff</option><option value="manager" selected>Manager</option><option value="admin">Admin</option><option value="owner">Owner</option></select></div>
+        <button class="btn" type="submit">Send invite</button>
+      </form>
+      <h3 class="serif" style="color:var(--wine);margin:22px 0 10px">Members</h3>
+      <div class="team-list" id="teamList"></div>
+      <div id="inviteWrap"><h3 class="serif" style="color:var(--wine);margin:22px 0 10px">Pending invites</h3><div class="team-list" id="inviteList"></div></div>
     </div>
   </section>
 </div>
@@ -380,14 +578,35 @@ const configured = window.KVN_SUPABASE_URL && !window.KVN_SUPABASE_URL.includes(
 const sb = configured ? supabase.createClient(window.KVN_SUPABASE_URL, window.KVN_SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "kvn-manager-auth" } }) : null;
 const MANAGER_AUTH_KEY = "kvn-manager-authorized";
 const $ = id => document.getElementById(id);
+
+/* ---------- constants ---------- */
 const STATUS = {
   new: { label: "New", c: "#c48317" },
   contacted: { label: "Contacted", c: "#2f6690" },
   advance_paid: { label: "Advance Paid", c: "#7a4cc2" },
   confirmed: { label: "Confirmed", c: "#3f7a2a" },
-  declined: { label: "Declined", c: "#8a7f74" }
+  declined: { label: "Declined", c: "#8a7f74" },
+  cancelled: { label: "Cancelled", c: "#a2361e" }
 };
 const OPEN = ["new", "contacted", "advance_paid"];
+const ROLES = {
+  owner: "Full control, including adding or removing owners.",
+  admin: "Everything: bookings, cancellations, muhurtham dates, history and team.",
+  manager: "Add, change, move and cancel bookings; handle enquiries; see history.",
+  staff: "View the calendar and bookings; update enquiries (call / follow-up). Cannot book or cancel."
+};
+const PERMS = {
+  edit_bookings: "Add & edit bookings", cancel_bookings: "Cancel bookings", manage_enquiries: "Handle enquiries",
+  edit_muhurtham: "Change muhurtham dates", view_log: "See history log", export: "Export data", manage_team: "Manage team"
+};
+const ROLE_PERMS = {
+  owner: Object.keys(PERMS), admin: Object.keys(PERMS),
+  manager: ["edit_bookings", "cancel_bookings", "manage_enquiries", "view_log", "export"],
+  staff: ["manage_enquiries"]
+};
+const CANCEL_REASONS = ["Customer cancelled", "Date changed by customer", "Advance not paid", "Double booking / entry error", "Venue / maintenance issue"];
+const DECLINE_REASONS = ["Date not available", "Budget mismatch", "No response from customer", "Booked elsewhere", "Duplicate enquiry"];
+const FIELD_LABELS = { event_name: "event", customer_name: "customer", customer_phone: "phone", guest_count: "guests", booking_source: "source", manager_notes: "notes", advance_amount: "advance", total_amount: "total", date: "date", slot: "slot" };
 const I = {
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v2M5.6 7.6 4.2 6.2M18.4 7.6l1.4-1.4M3 15h2M19 15h2M7 15a5 5 0 0 1 10 0M3 19h18"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
@@ -396,44 +615,148 @@ const I = {
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
   inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/></svg>',
   star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
-  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>'
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>'
+};
+const LOG_STYLE = {
+  booking_created: ["#3f7a2a", "#eef6e6", I.check], booking_updated: ["#2f6690", "#eaf2f9", I.edit],
+  booking_cancelled: ["#a2361e", "#fdeee9", I.x], booking_moved: ["#7a4cc2", "#f2ecfb", I.move],
+  enquiry_received: ["#c48317", "#fff3d6", I.inbox], enquiry_status: ["#2f6690", "#eaf2f9", I.inbox],
+  muhurtham_added: ["#b38b12", "#fff6d8", I.star], muhurtham_removed: ["#8a7f74", "#f4efe6", I.star],
+  note_updated: ["#6f5b62", "#f4efe6", I.edit], login: ["#6f5b62", "#f4efe6", I.key], export: ["#6f5b62", "#f4efe6", I.key],
+  member_invited: ["#6b1637", "#fbe9ef", I.user], member_joined: ["#6b1637", "#fbe9ef", I.user], role_changed: ["#6b1637", "#fbe9ef", I.user],
+  member_disabled: ["#a2361e", "#fdeee9", I.user], member_enabled: ["#3f7a2a", "#eef6e6", I.user], invite_revoked: ["#8a7f74", "#f4efe6", I.user]
 };
 
+/* ---------- state ---------- */
 let view = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-let rows = {}, mus = {}, bookings = {}, enqs = [], enqDates = {}, selected = null, appStarted = false, realtimeChannel = null, deferredInstallPrompt = null, me = null;
-let filter = "open", dirty = false;
+let rows = {}, mus = {}, bookings = {}, enqs = [], enqDates = {}, calForEnq = {}, selected = null;
+let appStarted = false, realtimeChannel = null, deferredInstallPrompt = null, me = null, V3 = true;
+let filter = "open", bkView = "upcoming", dirty = false, upcoming = [], recentLog = [];
 
+/* ---------- helpers ---------- */
 const key = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
-const todayKey = () => { const t = today(); return key(t.getFullYear(), t.getMonth(), t.getDate()); };
+const kOf = d => key(d.getFullYear(), d.getMonth(), d.getDate());
+const todayKey = () => kOf(today());
+const addDays = (k, n) => { const d = new Date(k + "T00:00:00"); d.setDate(d.getDate() + n); return kOf(d); };
 const fmt = (k, o) => new Date(k + "T00:00:00").toLocaleDateString("en-IN", o || { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fmtShort = k => fmt(k, { day: "numeric", month: "short", year: "numeric" });
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const isMu = r => !!r && (r.admin_override === true || (r.admin_override == null && r.is_muhurtham !== false));
 const waNum = p => { const d = String(p || "").replace(/\D/g, ""); return d.length === 10 ? "91" + d : d; };
-const ago = ts => { const s = (Date.now() - new Date(ts)) / 1000; if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + "m ago"; if (s < 86400) return Math.floor(s / 3600) + "h ago"; if (s < 604800) return Math.floor(s / 86400) + "d ago"; return new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
+const money = n => n == null || n === "" ? "" : "₹" + Number(n).toLocaleString("en-IN");
+const ago = ts => { const s = (Date.now() - new Date(ts)) / 1000; if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + " min ago"; if (s < 86400) return Math.floor(s / 3600) + " h ago"; if (s < 604800) return Math.floor(s / 86400) + " d ago"; return new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
+const time = ts => new Date(ts).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 const slotsOf = s => s === "Full Day" ? ["morning", "evening"] : s === "Evening" ? ["evening"] : ["morning"];
+const can = p => !!me && (me.permissions || []).includes(p);
+const initials = n => (n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+const isMissingFn = e => e && /function|schema cache|could not find|does not exist|PGRST202|42883/i.test((e.message || "") + (e.code || ""));
 
 function toast(text, err) {
   const t = document.createElement("div");
   t.className = "toast" + (err ? " err" : "");
   t.innerHTML = `<i></i><span>${esc(text)}</span>`;
   $("toasts").appendChild(t);
-  setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 400); }, err ? 6000 : 3200);
+  setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 400); }, err ? 6500 : 3200);
 }
 function setLive(on, txt) { $("liveDot").classList.toggle("on", on); $("liveTxt").textContent = txt; }
 
-/* ---------- AUTH ---------- */
+/* Simple dialog. opts: {title, text, reasons:[...], reasonRequired, placeholder, ok, danger, html, cancel} → Promise<null | {reason, form}> */
+function dialog(o) {
+  return new Promise(resolve => {
+    const d = document.createElement("div");
+    d.className = "dlg";
+    d.innerHTML = `<div class="dlg-box" role="dialog" aria-modal="true"><h3>${esc(o.title)}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ""}${o.html || ""}
+      ${o.reasons ? `<div class="reasons">${o.reasons.map(r => `<button type="button">${esc(r)}</button>`).join("")}</div><textarea class="dlg-reason" placeholder="${esc(o.placeholder || "Reason (required)")}" style="min-height:70px"></textarea>` : ""}
+      <div class="msg err hidden dlg-err"></div>
+      <div class="dlg-actions">${o.cancel === false ? "" : `<button class="btn light" data-x>${esc(o.cancelText || "Back")}</button>`}<button class="btn ${o.danger ? "danger" : ""}" data-ok>${esc(o.ok || "OK")}</button></div></div>`;
+    document.body.appendChild(d);
+    const ta = d.querySelector(".dlg-reason");
+    d.querySelectorAll(".reasons button").forEach(b => b.onclick = () => { d.querySelectorAll(".reasons button").forEach(x => x.classList.toggle("on", x === b)); ta.value = b.textContent; ta.focus(); });
+    const close = v => { d.remove(); resolve(v); };
+    d.querySelector("[data-x]")?.addEventListener("click", () => close(null));
+    d.addEventListener("click", e => { if (e.target === d) close(null); });
+    d.addEventListener("keydown", e => { if (e.key === "Escape") close(null); });
+    d.querySelector("[data-ok]").onclick = () => {
+      const reason = ta ? ta.value.trim() : "";
+      if (o.reasonRequired && !reason) { const er = d.querySelector(".dlg-err"); er.textContent = "Please choose or type a reason."; er.classList.remove("hidden"); return; }
+      if (o.validate) { const msg = o.validate(d); if (msg) { const er = d.querySelector(".dlg-err"); er.textContent = msg; er.classList.remove("hidden"); return; } }
+      close({ reason, box: d });
+    };
+    setTimeout(() => (d.querySelector("input,textarea") || d.querySelector("[data-ok]")).focus(), 60);
+  });
+}
+
+/* ---------- AUTH (OTP + password) ---------- */
+let otpTarget = null, resendAt = 0;
+const isPhone = v => /^[+\d][\d\s-]{7,}$/.test(v.trim()) && !v.includes("@");
+const toE164 = v => { let d = v.replace(/[^\d+]/g, ""); if (d.startsWith("+")) return d; d = d.replace(/^0+/, ""); return d.length === 10 ? "+91" + d : "+" + d; };
+function loginMsg(html, ok) { $("loginMsg").innerHTML = html ? `<div class="msg ${ok ? "ok" : "err"}">${html}</div>` : ""; }
+function busy(btn, on, label) { btn.disabled = on; if (on) { btn.dataset.l = btn.innerHTML; btn.innerHTML = `<span class="spin"></span>${label || "Please wait…"}`; } else if (btn.dataset.l) btn.innerHTML = btn.dataset.l; }
+
+$("otpStart").onsubmit = async e => {
+  e.preventDefault(); loginMsg("");
+  const v = $("ident").value.trim(); if (!v) return;
+  otpTarget = isPhone(v) ? { phone: toE164(v) } : { email: v.toLowerCase() };
+  await sendCode();
+};
+async function sendCode() {
+  const b = $("sendBtn"); busy(b, true, "Sending code…");
+  const { error } = await sb.auth.signInWithOtp({ ...otpTarget, options: { shouldCreateUser: true } });
+  busy(b, false);
+  if (error) {
+    const hint = otpTarget.phone ? " Phone codes need an SMS provider set up in Supabase; try your email instead." : "";
+    return loginMsg(esc(error.message) + hint);
+  }
+  $("sentTo").textContent = otpTarget.email || otpTarget.phone;
+  $("otpStart").classList.add("hidden"); $("otpVerify").classList.remove("hidden"); $("modeSwitch").classList.add("hidden");
+  resendAt = Date.now() + 30000; tickResend();
+  loginMsg("Code sent. It may take a minute to arrive.", true);
+  setTimeout(() => $("code").focus(), 50);
+}
+function tickResend() { const s = Math.ceil((resendAt - Date.now()) / 1000); const b = $("resend"); b.disabled = s > 0; b.textContent = s > 0 ? `Resend in ${s}s` : "Resend code"; if (s > 0) setTimeout(tickResend, 1000); }
+$("resend").onclick = () => { if (Date.now() >= resendAt) sendCode(); };
+$("changeIdent").onclick = () => { $("otpVerify").classList.add("hidden"); $("otpStart").classList.remove("hidden"); $("modeSwitch").classList.remove("hidden"); loginMsg(""); };
+$("code").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); if (e.target.value.length >= 6 && e.target.value.length === Number(e.target.dataset.len || 6)) $("otpVerify").requestSubmit(); });
+$("otpVerify").onsubmit = async e => {
+  e.preventDefault(); loginMsg("");
+  const b = $("verifyBtn"); busy(b, true, "Verifying…");
+  const { error } = await sb.auth.verifyOtp({ ...otpTarget, token: $("code").value.trim(), type: otpTarget.phone ? "sms" : "email" });
+  busy(b, false);
+  if (error) loginMsg(esc(error.message));
+};
+$("modeSwitch").onclick = () => {
+  const pw = !$("pwForm").classList.contains("hidden");
+  $("pwForm").classList.toggle("hidden", pw); $("otpStart").classList.toggle("hidden", !pw);
+  $("modeSwitch").textContent = pw ? "Use password instead" : "Use a one-time code instead"; loginMsg("");
+};
+$("pwForm").onsubmit = async e => {
+  e.preventDefault(); loginMsg("");
+  const b = $("loginBtn"); busy(b, true, "Signing in…");
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  busy(b, false);
+  if (error) loginMsg(esc(error.message));
+};
+$("pwToggle").onclick = () => { const p = $("password"); p.type = p.type === "password" ? "text" : "password"; $("pwToggle").textContent = p.type === "password" ? "Show" : "Hide"; };
+
 function getCachedManager() { try { return JSON.parse(localStorage.getItem(MANAGER_AUTH_KEY) || "null"); } catch (e) { return null; } }
-function cacheManager(user, profile) { try { localStorage.setItem(MANAGER_AUTH_KEY, JSON.stringify({ user_id: user.id, active: true, display_name: profile?.display_name || "", saved_at: Date.now() })); } catch (e) {} }
+function cacheManager(p) { try { localStorage.setItem(MANAGER_AUTH_KEY, JSON.stringify({ ...p, saved_at: Date.now() })); } catch (e) {} }
 async function start() {
-  if (!sb) { $("login").classList.remove("hidden"); $("loginMsg").innerHTML = '<div class="msg err">Configure Supabase first.</div>'; return; }
+  if (!sb) { $("login").classList.remove("hidden"); loginMsg("Configure Supabase first."); return; }
   const { data: { session } } = await sb.auth.getSession();
   if (session) await enter(session.user); else $("login").classList.remove("hidden");
   sb.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT") {
-      appStarted = false;
+      appStarted = false; me = null;
       if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
       $("app").classList.add("hidden"); $("login").classList.remove("hidden");
+      $("otpVerify").classList.add("hidden"); $("otpStart").classList.remove("hidden"); $("pwForm").classList.add("hidden"); $("modeSwitch").classList.remove("hidden");
     } else if (session && ["SIGNED_IN", "TOKEN_REFRESHED", "INITIAL_SESSION"].includes(event) && !appStarted) enter(session.user);
   });
 }
@@ -441,62 +764,225 @@ async function restore() { if (!sb) return; try { const { data } = await sb.auth
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { restore(); if (appStarted) refreshAll(true); } });
 window.addEventListener("pageshow", restore);
 
+async function loadProfile(user) {
+  const r = await sb.rpc("my_profile");
+  if (!r.error) { V3 = true; return r.data; }
+  if (!isMissingFn(r.error)) throw r.error;
+  // Database not migrated yet: fall back to the original profile table.
+  V3 = false;
+  const { data: p, error } = await sb.from("manager_profiles").select("active,role,display_name").eq("user_id", user.id).maybeSingle();
+  if (error) throw error;
+  if (!p) return null;
+  return { ...p, user_id: user.id, role: p.role === "admin" ? "owner" : p.role, permissions: p.active ? ["view", ...(p.role === "admin" ? ROLE_PERMS.owner : ROLE_PERMS.manager)].filter(x => x !== "view_log" && x !== "manage_team") : [] };
+}
 async function enter(user) {
   if (appStarted) return;
   const uid = user?.id || (await sb.auth.getUser()).data.user?.id;
   if (!uid) return;
-  const cached = getCachedManager();
-  const { data: p, error } = await sb.from("manager_profiles").select("active,role,display_name").eq("user_id", uid).maybeSingle();
-  if (error) {
-    if (!(cached?.user_id === uid && cached.active === true)) { $("loginMsg").innerHTML = '<div class="msg err">Unable to verify the manager account right now. Please keep the app open and connected.</div>'; return; }
-  } else if (!p?.active) { $("loginMsg").innerHTML = '<div class="msg err">This account is not authorised for KVN Manager.</div>'; await sb.auth.signOut(); return; }
-  else cacheManager(user, p);
-  me = { id: uid, name: p?.display_name || cached?.display_name || "" };
+  let p;
+  try { p = await loadProfile(user); }
+  catch (e) {
+    const cached = getCachedManager();
+    if (cached?.user_id === uid && cached.active) p = cached;
+    else { loginMsg("Unable to verify your account right now. Check the connection and try again."); return; }
+  }
+  if (!p || !p.active) {
+    loginMsg("This account doesn't have access to KVN Manager yet. Ask the owner to invite you, then sign in again.");
+    await sb.auth.signOut(); return;
+  }
+  me = p; cacheManager(p);
   appStarted = true;
   $("login").classList.add("hidden"); $("app").classList.remove("hidden");
-  await Promise.all([loadMonth(), loadEnquiries(), loadBookings()]);
+  $("legacyBanner").classList.toggle("hidden", V3);
+  applyRights();
+  await Promise.all([loadMonth(), loadEnquiries(), loadBookings(), loadRecent()]);
+  renderToday();
   startRealtime();
-  if (me.name) toast(`Welcome back, ${me.name.split(" ")[0]}`);
+  if (V3) sb.rpc("log_event", { p_action: "login", p_summary: "Signed in" }).then(() => {});
 }
-$("loginForm").onsubmit = async e => {
-  e.preventDefault();
-  const b = $("loginBtn"); $("loginMsg").innerHTML = "";
-  b.disabled = true; b.innerHTML = '<span class="spin"></span>Signing in…';
-  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
-  b.disabled = false; b.textContent = "Sign in";
-  if (error) $("loginMsg").innerHTML = '<div class="msg err">' + esc(error.message) + "</div>";
+function applyRights() {
+  $("meName").textContent = me.display_name || "Me";
+  $("meRole").textContent = me.role;
+  $("meAv").textContent = initials(me.display_name);
+  $("historyTabBtn").classList.toggle("hidden", !(V3 && can("view_log")));
+  $("recentCard").classList.toggle("hidden", !(V3 && can("view_log")));
+  document.querySelectorAll(".perm-export").forEach(b => b.classList.toggle("hidden", !can("export")));
+  $("qNew").classList.toggle("hidden", !can("edit_bookings"));
+}
+
+$("meBtn").onclick = async () => {
+  const rights = Object.entries(PERMS).map(([k, l]) => `<span class="${can(k) ? "" : "no"}">${l}</span>`).join("");
+  const r = await dialog({
+    title: me.display_name || "My profile", cancelText: "Close", ok: "Sign out", danger: true,
+    html: `<p style="text-transform:capitalize"><b>${esc(me.role)}</b>, ${esc(ROLES[me.role] || "")}</p><div class="small">${esc(me.email || me.phone || "")}</div>
+      <div class="rights">${rights}</div>
+      ${V3 && can("manage_team") ? '<button class="btn light" style="width:100%;margin-top:16px" id="openTeam">Team &amp; access</button>' : ""}`
+  });
+  if (r) { if (dirty && !(await dialog({ title: "Discard changes?", text: "You have unsaved changes on this date.", ok: "Discard & sign out", danger: true }))) return; dirty = false; await sb.auth.signOut(); try { localStorage.removeItem(MANAGER_AUTH_KEY); } catch (e) {} }
 };
-$("pwToggle").onclick = () => { const p = $("password"); p.type = p.type === "password" ? "text" : "password"; $("pwToggle").textContent = p.type === "password" ? "Show" : "Hide"; };
-$("logout").onclick = async () => { if (dirty && !confirm("You have unsaved changes. Sign out anyway?")) return; await sb.auth.signOut(); try { localStorage.removeItem(MANAGER_AUTH_KEY); } catch (e) {} };
+document.addEventListener("click", e => { if (e.target.id === "openTeam") { document.querySelector(".dlg")?.remove(); showTab("teamTab"); loadTeam(); } });
 
 function startRealtime() {
   if (realtimeChannel) sb.removeChannel(realtimeChannel);
-  let t1, t2;
-  const later = (fn, ref) => { clearTimeout(ref); return setTimeout(fn, 250); }; // coalesce bursts
+  let t1, t2, t3;
+  const later = (fn, ref) => { clearTimeout(ref); return setTimeout(fn, 300); };
   realtimeChannel = sb.channel("kvn-manager-live")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "enquiries" }, (p) => { t1 = later(() => loadEnquiries(), t1); toast(`New enquiry from ${p?.new?.name || "the website"}`); try { navigator.vibrate?.(80); } catch (e) {} })
-    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "enquiries" }, () => { t1 = later(() => loadEnquiries(), t1); })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "enquiries" }, p => { t1 = later(loadEnquiries, t1); toast(`New enquiry from ${p?.new?.name || "the website"}`); try { navigator.vibrate?.(80); } catch (e) {} })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "enquiries" }, () => { t1 = later(loadEnquiries, t1); })
     .on("postgres_changes", { event: "*", schema: "public", table: "calendar_dates" }, () => { t2 = later(() => { loadMonth(); loadBookings(); }, t2); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "booking_details" }, () => { t2 = later(() => { loadMonth(); loadBookings(); }, t2); })
     .on("postgres_changes", { event: "*", schema: "public", table: "muhurtham_dates" }, () => { t2 = later(loadMonth, t2); })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "activity_log" }, () => { t3 = later(() => { loadRecent(); if (!$("historyTab").classList.contains("hidden")) loadHistory(true); }, t3); })
     .subscribe(status => setLive(status === "SUBSCRIBED", status === "SUBSCRIBED" ? "Live · synced" : "Reconnecting…"));
 }
 
 /* ---------- TABS ---------- */
 function showTab(id) {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("active", x.dataset.tab === id));
-  ["calendarTab", "enquiryTab", "bookingTab"].forEach(t => $(t).classList.toggle("hidden", t !== id));
+  ["todayTab", "calendarTab", "enquiryTab", "bookingTab", "historyTab", "teamTab"].forEach(t => $(t).classList.toggle("hidden", t !== id));
+  if (id === "historyTab") loadHistory(true);
+  if (id === "todayTab") renderToday();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.addEventListener("click", e => { const g = e.target.closest("[data-tabgo]"); if (g) showTab(g.dataset.tabgo); });
+
+/* ---------- TODAY ---------- */
+async function bookingsFor(from, to) {
+  const { data } = await sb.from("booking_details").select("*").gte("date", from).lte("date", to);
+  return data || [];
+}
+async function renderToday() {
+  if (!me) return;
+  const t = todayKey(), tm = addDays(t, 1), h = new Date().getHours();
+  $("todayDate").textContent = fmt(t);
+  $("greet").innerHTML = `${h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"}, <em>${esc((me.display_name || "").split(" ")[0] || "there")}</em>`;
+  const [bs, cd] = await Promise.all([bookingsFor(t, addDays(t, 7)), sb.from("calendar_dates").select("date,morning_status,evening_status,manager_note").gte("date", t).lte("date", tm)]);
+  const cal = {}; (cd.data || []).forEach(r => cal[r.date] = r);
+  const B = {}; bs.forEach(b => B[b.date + ":" + b.slot] = b);
+  const slotRow = (k, s) => {
+    const b = B[k + ":" + s], booked = b || cal[k]?.[s + "_status"] === "booked";
+    return `<div class="slotrow ${booked ? "booked" : ""}" data-open="${k}"><span class="si">${s === "morning" ? I.sun : I.moon}</span>
+      <span class="tx"><b>${booked ? esc(b?.event_name || b?.customer_name || "Booked") : (s === "morning" ? "Morning" : "Evening") + " is free"}</b>
+      <small>${booked ? [s === "morning" ? "Morning" : "Evening", b?.customer_name, b?.guest_count ? b.guest_count + " guests" : ""].filter(Boolean).map(esc).join(" · ") : "Tap to add a booking"}</small></span>
+      ${booked && b?.customer_phone ? `<a class="btn light icon" href="tel:${esc(b.customer_phone)}" onclick="event.stopPropagation()" aria-label="Call">${I.phone}</a>` : booked ? "" : '<span class="free">Free</span>'}</div>`;
+  };
+  const dayCard = (k, label) => `<div class="daycard glass"><h3>${label}<small>${fmt(k, { weekday: "short", day: "numeric", month: "short" })}${isMu(mus[k]) ? " · ❋ Muhurtham" : ""}</small></h3>${slotRow(k, "morning")}${slotRow(k, "evening")}${cal[k]?.manager_note ? `<div class="why" style="margin-top:8px">${esc(cal[k].manager_note)}</div>` : ""}</div>`;
+  $("dayCards").innerHTML = dayCard(t, "Today") + dayCard(tm, "Tomorrow");
+
+  // needs attention
+  const items = [];
+  const newE = enqs.filter(e => (e.status || "new") === "new");
+  if (newE.length) {
+    const oldest = newE.reduce((a, b) => new Date(a.created_at) < new Date(b.created_at) ? a : b);
+    items.push({ n: newE.length, c: "#c48317", t: `New enquir${newE.length > 1 ? "ies" : "y"} to call back`, s: `Oldest waiting ${ago(oldest.created_at).replace(" ago", "")}`, go: () => { filter = "new"; showTab("enquiryTab"); renderEnquiries(); } });
+  }
+  const clashes = enqs.filter(e => OPEN.includes(e.status || "new") && slotsOf(e.slot).some(s => calForEnq[e.event_date]?.[s + "_status"] === "booked"));
+  if (clashes.length) items.push({ n: clashes.length, c: "#a2361e", t: "Enquiries for dates already booked", s: "Let these customers know or suggest another date", go: () => { filter = "open"; showTab("enquiryTab"); renderEnquiries(); } });
+  const stale = enqs.filter(e => OPEN.includes(e.status || "new") && e.event_date < t);
+  if (stale.length) items.push({ n: stale.length, c: "#8a7f74", t: "Open enquiries for past dates", s: "Close them as declined to keep the list clean", go: () => { filter = "open"; $("sort").value = "date"; showTab("enquiryTab"); renderEnquiries(); } });
+  const soon = upcoming.filter(b => b.date <= addDays(t, 14));
+  const dues = soon.filter(b => b.total_amount && Number(b.total_amount) > Number(b.advance_amount || 0));
+  if (dues.length) items.push({ n: dues.length, c: "#7a4cc2", t: "Balance due in the next 2 weeks", s: dues.slice(0, 2).map(b => `${fmt(b.date, { day: "numeric", month: "short" })}: ${money(b.total_amount - (b.advance_amount || 0))}`).join(" · "), go: () => { bkView = "upcoming"; showTab("bookingTab"); renderBookings(); } });
+  const noPhone = soon.filter(b => !b.customer_phone);
+  if (noPhone.length) items.push({ n: noPhone.length, c: "#2f6690", t: "Upcoming bookings without a phone number", s: "Add contact details so the team can reach them", go: () => goToDate(noPhone[0].date) });
+  $("attention").innerHTML = items.length ? items.map((x, i) => `<div class="attn" data-i="${i}" style="--c:${x.c}"><span class="n">${x.n}</span><span class="tx">${esc(x.t)}<small>${esc(x.s)}</small></span>›</div>`).join("") : `<div class="allgood">${I.ok.replace("<svg", '<svg width="22" height="22"')} All caught up. Nothing needs attention.</div>`;
+  $("attention").querySelectorAll(".attn").forEach(el => el.onclick = () => items[+el.dataset.i].go());
+
+  // next 7 days
+  const wk = [];
+  for (let i = 0; i < 7; i++) {
+    const k = addDays(t, i), m = B[k + ":morning"], e = B[k + ":evening"];
+    if (!m && !e) continue;
+    const d = new Date(k + "T00:00:00");
+    wk.push(`<div class="wk" data-open="${k}"><div class="d"><b>${d.getDate()}</b><small>${i === 0 ? "Today" : i === 1 ? "Tmrw" : d.toLocaleDateString("en-IN", { weekday: "short" })}</small></div><div class="ss">${m ? `<span><i>AM</i>${esc(m.event_name || m.customer_name || "Booked")}</span>` : ""}${e ? `<span><i class="pm">PM</i>${esc(e.event_name || e.customer_name || "Booked")}</span>` : ""}</div></div>`);
+  }
+  $("week").innerHTML = wk.join("") || '<div class="small" style="padding:10px 4px">No bookings in the next 7 days.</div>';
+  renderRecent();
+}
+document.addEventListener("click", e => { const o = e.target.closest("[data-open]"); if (o && !e.target.closest("a")) goToDate(o.dataset.open); });
+$("qNew").onclick = () => pickDate("New booking", "Choose the event date. The editor will open so you can fill in the details.");
+$("qCheck").onclick = () => pickDate("Check a date", "See availability, bookings and history for any date.");
+async function pickDate(title, text) {
+  const r = await dialog({ title, text, ok: "Open date", html: `<input type="date" id="pickD" value="${todayKey()}">` , validate: d => d.querySelector("#pickD").value ? "" : "Pick a date" });
+  if (r) goToDate(r.box.querySelector("#pickD").value);
+}
+
+/* ---------- RECENT / HISTORY ---------- */
+function logHtml(l, withDate) {
+  const [c, bg, ic] = LOG_STYLE[l.action] || ["#6f5b62", "#f4efe6", I.edit];
+  let s = esc(l.summary);
+  if (l.action === "booking_updated") s = s.replace(/updated: (.*)$/, (_, f) => "updated: " + f.split(", ").map(x => FIELD_LABELS[x] || x.replace(/_/g, " ")).join(", "));
+  return `<div class="log"><span class="ic" style="--c:${c};--bgc:${bg}">${ic}</span><div class="tx"><div>${s}</div>
+    <div class="meta"><b>${esc(l.actor_name || "System")}</b> · ${withDate ? new Date(l.created_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : ago(l.created_at)}${l.event_date ? ` · for <button class="go" data-open="${l.event_date}">${fmtShort(l.event_date)}${l.slot ? " " + esc(l.slot.toLowerCase()) : ""}</button>` : ""}${l.entity_id && /^KVN-/.test(l.entity_id) ? " · " + esc(l.entity_id) : ""}</div>
+    ${l.reason ? `<div class="why">Reason: ${esc(l.reason)}</div>` : ""}</div></div>`;
+}
+async function loadRecent() {
+  if (!V3 || !can("view_log")) return;
+  const { data } = await sb.from("activity_log").select("*").neq("category", "auth").order("created_at", { ascending: false }).limit(8);
+  recentLog = data || []; renderRecent();
+}
+function renderRecent() { if (!V3 || !can("view_log")) return; $("recent").innerHTML = recentLog.length ? recentLog.map(l => logHtml(l)).join("") : '<div class="small" style="padding:10px 0">No activity yet. Every booking, change and cancellation will appear here.</div>'; }
+
+const H_CATS = [["all", "All"], ["booking", "Bookings"], ["cancel", "Cancellations"], ["enquiry", "Enquiries"], ["muhurtham", "Muhurtham"], ["team", "Team"], ["auth", "Sign-ins"]];
+let hCat = "all", hRows = [], hPage = 0;
+const H_PAGE = 100;
+async function loadHistory(reset) {
+  if (!V3 || !can("view_log")) return;
+  if (reset) { hPage = 0; hRows = []; }
+  $("hChips").innerHTML = H_CATS.map(([v, l]) => `<button class="chip ${hCat === v ? "on" : ""}" data-v="${v}">${l}</button>`).join("");
+  $("hChips").querySelectorAll(".chip").forEach(c => c.onclick = () => { hCat = c.dataset.v; loadHistory(true); });
+  let q = sb.from("activity_log").select("*").order("created_at", { ascending: false });
+  if (hCat === "cancel") q = q.in("action", ["booking_cancelled", "booking_moved"]);
+  else if (hCat !== "all") q = q.eq("category", hCat);
+  if ($("hWho").value) q = q.eq("actor_name", $("hWho").value);
+  if ($("hFrom").value) q = q.gte("created_at", $("hFrom").value + "T00:00:00");
+  if ($("hTo").value) q = q.lte("created_at", $("hTo").value + "T23:59:59");
+  const s = $("hq").value.trim();
+  if (s) q = q.or(`summary.ilike.%${s.replace(/[%,()]/g, "")}%,reason.ilike.%${s.replace(/[%,()]/g, "")}%,actor_name.ilike.%${s.replace(/[%,()]/g, "")}%`);
+  const { data, error } = await q.range(hPage * H_PAGE, hPage * H_PAGE + H_PAGE - 1);
+  if (error) { $("history").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
+  hRows = hRows.concat(data || []);
+  $("hMore").classList.toggle("hidden", (data || []).length < H_PAGE);
+  if (!hRows.length) { $("history").innerHTML = '<div class="empty-state">Nothing recorded for these filters.</div>'; return; }
+  let last = "", html = "";
+  for (const l of hRows) {
+    const d = new Date(l.created_at).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    if (d !== last) { html += `<div class="log-day">${d}</div>`; last = d; }
+    html += logHtml(l, false).replace(/· (\d+ (min|h|d) ago|just now)/, "· " + time(l.created_at));
+  }
+  $("history").innerHTML = html;
+  // populate people filter once
+  if ($("hWho").options.length === 1) {
+    const { data: ppl } = await sb.from("manager_profiles").select("display_name");
+    (ppl || []).map(p => p.display_name).concat(["Website"]).forEach(n => $("hWho").insertAdjacentHTML("beforeend", `<option>${esc(n)}</option>`));
+  }
+}
+let hT;
+$("hq").addEventListener("input", () => { clearTimeout(hT); hT = setTimeout(() => loadHistory(true), 300); });
+["hWho", "hFrom", "hTo"].forEach(id => $(id).onchange = () => loadHistory(true));
+$("hClear").onclick = () => { $("hWho").value = ""; $("hFrom").value = ""; $("hTo").value = ""; $("hq").value = ""; hCat = "all"; loadHistory(true); };
+$("hMore").onclick = () => { hPage++; loadHistory(false); };
+$("hExport").onclick = () => {
+  downloadCsv(`KVN-history-${todayKey()}.csv`, [["When", "Who", "Category", "Action", "Event date", "Slot", "Ref", "Summary", "Reason"]].concat(
+    hRows.map(l => [new Date(l.created_at).toLocaleString("en-IN"), l.actor_name, l.category, l.action, l.event_date, l.slot, l.entity_id, l.summary, l.reason])));
+  sb.rpc("log_event", { p_action: "export", p_summary: `Exported ${hRows.length} history entries` }).then(() => {});
+};
 
 /* ---------- CALENDAR ---------- */
-async function guard() { return !dirty || confirm("Discard unsaved changes for " + fmt(selected, { day: "numeric", month: "short" }) + "?"); }
-async function shiftMonth(n) { if (!(await guard())) return; view.setMonth(view.getMonth() + n); dirty = false; loadMonth(true); }
+async function guard() {
+  if (!dirty) return true;
+  const r = await dialog({ title: "Discard changes?", text: `You have unsaved changes for ${fmt(selected, { day: "numeric", month: "long" })}.`, ok: "Discard", danger: true, cancelText: "Keep editing" });
+  if (r) dirty = false;
+  return !!r;
+}
+async function shiftMonth(n) { if (!(await guard())) return; view.setMonth(view.getMonth() + n); loadMonth(true); }
 $("prev").onclick = () => shiftMonth(-1);
 $("next").onclick = () => shiftMonth(1);
-$("todayBtn").onclick = async () => { if (!(await guard())) return; const t = today(); view = new Date(t.getFullYear(), t.getMonth(), 1); dirty = false; await loadMonth(true); openDate(todayKey()); };
+$("todayBtn").onclick = () => goToDate(todayKey());
+$("jumpBtn").onclick = () => { if ($("jumpDate").value) goToDate($("jumpDate").value); };
 document.addEventListener("keydown", e => {
-  if (!appStarted || $("calendarTab").classList.contains("hidden") || /input|select|textarea/i.test(document.activeElement?.tagName)) return;
+  if (!appStarted || $("calendarTab").classList.contains("hidden") || document.querySelector(".dlg") || /input|select|textarea/i.test(document.activeElement?.tagName)) return;
   if (e.key === "ArrowLeft") shiftMonth(-1);
   if (e.key === "ArrowRight") shiftMonth(1);
   if (e.key === "Escape") closeEditor();
@@ -510,7 +996,7 @@ async function loadMonth(animate) {
   const y = view.getFullYear(), m = view.getMonth(), from = key(y, m, 1), to = key(y, m, new Date(y, m + 1, 0).getDate());
   $("month").innerHTML = `${new Date(y, m, 1).toLocaleDateString("en-IN", { month: "long" })}<small>${y}</small>`;
   const tk = ++monthToken;
-  if (animate) { $("days").classList.add("out"); }
+  if (animate) $("days").classList.add("out");
   const [c, mu, bd, eq] = await Promise.all([
     sb.from("calendar_dates").select("*").gte("date", from).lte("date", to),
     sb.from("muhurtham_dates").select("*").gte("date", from).lte("date", to),
@@ -524,10 +1010,9 @@ async function loadMonth(animate) {
   (mu.data || []).forEach(r => mus[r.date] = r);
   (bd.data || []).forEach(r => bookings[r.date + ":" + r.slot] = r);
   (eq.data || []).forEach(r => { if (OPEN.includes(r.status)) enqDates[r.event_date] = (enqDates[r.event_date] || 0) + 1; });
-  render();
-  renderStats();
+  render(); renderStats();
   $("days").classList.remove("out");
-  if (selected && selected.startsWith(`${y}-${String(m + 1).padStart(2, "0")}`) && !dirty) openDate(selected, true);
+  if (selected && selected.startsWith(from.slice(0, 7)) && !dirty && $("editor").dataset.k === selected) openDate(selected, true);
 }
 
 function render() {
@@ -537,156 +1022,208 @@ function render() {
   for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
     const k = key(y, m, d), r = rows[k] || {}, am = r.morning_status === "booked", pm = r.evening_status === "booked";
     const mb = bookings[k + ":morning"], eb = bookings[k + ":evening"], n = enqDates[k];
-    const past = new Date(y, m, d) < t;
-    html += `<button class="day${past ? " past" : ""}${k === tk ? " today" : ""}${selected === k ? " sel" : ""}" data-k="${k}" aria-label="${fmt(k)}">
-      ${n ? `<span class="eq" title="${n} open enquir${n > 1 ? "ies" : "y"}">${n}</span>` : ""}
-      ${isMu(mus[k]) ? '<span class="mu" title="Muhurtham">❋</span>' : ""}
+    html += `<button class="day${new Date(y, m, d) < t ? " past" : ""}${k === tk ? " today" : ""}${selected === k ? " sel" : ""}" data-k="${k}" aria-label="${fmt(k)}">
+      ${n ? `<span class="eq" title="${n} open enquir${n > 1 ? "ies" : "y"}">${n}</span>` : ""}${isMu(mus[k]) ? '<span class="mu" title="Muhurtham">❋</span>' : ""}
       <span class="dc ${am ? "am-b" : "am-a"} ${pm ? "pm-b" : "pm-a"}">${am !== pm ? "<i></i>" : ""}<span>${d}</span></span>
-      <span class="ev">${am ? `<div title="Morning">${esc(mb?.event_name || mb?.customer_name || "AM booked")}</div>` : ""}${pm ? `<div class="pm" title="Evening">${esc(eb?.event_name || eb?.customer_name || "PM booked")}</div>` : ""}</span>
-    </button>`;
+      <span class="ev">${am ? `<div>${esc(mb?.event_name || mb?.customer_name || "AM booked")}</div>` : ""}${pm ? `<div class="pm">${esc(eb?.event_name || eb?.customer_name || "PM booked")}</div>` : ""}</span></button>`;
   }
   $("days").innerHTML = html;
 }
 $("days").addEventListener("click", async e => {
   const b = e.target.closest(".day"); if (!b || b.classList.contains("empty")) return;
-  if (b.dataset.k === selected) { openEditorSheet(); return; }
+  if (b.dataset.k === selected && $("editor").dataset.k === selected) { openEditorSheet(); return; }
   if (!(await guard())) return;
-  dirty = false; openDate(b.dataset.k);
+  openDate(b.dataset.k);
 });
 
 function renderStats() {
   const y = view.getFullYear(), m = view.getMonth(), dim = new Date(y, m + 1, 0).getDate();
-  let booked = 0, muDays = 0, muFree = 0;
+  let booked = 0, muDays = 0, muFree = 0, adv = 0;
   for (let d = 1; d <= dim; d++) {
     const k = key(y, m, d), r = rows[k] || {};
     const b = (r.morning_status === "booked") + (r.evening_status === "booked");
     booked += b;
     if (isMu(mus[k])) { muDays++; if (b < 2) muFree++; }
   }
+  Object.values(bookings).forEach(b => adv += Number(b.advance_amount || 0));
   const newCount = enqs.filter(e => (e.status || "new") === "new").length;
-  const nextB = window.KVN_NEXT_BOOKING;
   const monthName = new Date(y, m, 1).toLocaleDateString("en-IN", { month: "long" });
   $("stats").innerHTML = `
     <div class="stat glass"><div class="ic">${I.cal}</div><div class="meta"><b>${booked}<small style="font-size:.9rem;color:var(--muted)"> / ${dim * 2}</small></b><span>Slots booked in ${monthName}</span></div></div>
-    <div class="stat glass"><div class="ic">${I.star}</div><div class="meta"><b>${muFree}<small style="font-size:.9rem;color:var(--muted)"> / ${muDays}</small></b><span>Muhurtham days with free slots</span></div></div>
+    <div class="stat glass"><div class="ic">${I.star}</div><div class="meta"><b>${muFree}<small style="font-size:.9rem;color:var(--muted)"> / ${muDays}</small></b><span>Muhurtham days still open</span></div></div>
     <div class="stat glass clickable" id="statNew"><div class="ic">${I.inbox}</div><div class="meta"><b>${newCount}</b><span>New enquiries waiting</span></div></div>
-    <div class="stat glass clickable" id="statNext"><div class="ic">${I.check}</div><div class="meta"><b style="font-size:1.1rem">${nextB ? fmt(nextB.date, { day: "numeric", month: "short" }) + " · " + (nextB.slot === "morning" ? "AM" : "PM") : "—"}</b><span>${nextB ? esc(nextB.event_name || nextB.customer_name || "Next booking") : "No upcoming bookings"}</span></div></div>`;
+    <div class="stat glass"><div class="ic">${I.check}</div><div class="meta"><b>${adv ? money(adv) : "—"}</b><span>Advances recorded in ${monthName}</span></div></div>`;
   $("statNew").onclick = () => { filter = "new"; showTab("enquiryTab"); renderEnquiries(); };
-  $("statNext").onclick = () => nextB ? goToDate(nextB.date) : showTab("bookingTab");
 }
 
 /* ---------- EDITOR ---------- */
 function openEditorSheet() { $("editor").classList.add("open"); $("scrim").classList.add("on"); }
-async function closeEditor() { if (!$("editor").classList.contains("open")) return; if (!(await guard())) return; dirty = false; $("editor").classList.remove("open"); $("scrim").classList.remove("on"); }
+async function closeEditor() { if (!$("editor").classList.contains("open")) return; if (!(await guard())) return; $("editor").classList.remove("open"); $("scrim").classList.remove("on"); }
 $("scrim").onclick = closeEditor;
 
 async function goToDate(k) {
   if (!(await guard())) return;
-  dirty = false; showTab("calendarTab");
+  showTab("calendarTab");
   const [y, m] = k.split("-").map(Number);
   if (view.getFullYear() !== y || view.getMonth() !== m - 1) { view = new Date(y, m - 1, 1); await loadMonth(true); }
   openDate(k);
 }
 
-function slotHtml(slot, r) {
+function slotHtml(slot, r, ro) {
   const st = r[slot + "_status"] === "booked" ? "booked" : "available", ex = bookings[selected + ":" + slot] || {};
-  return `<div class="slot ${st === "booked" ? "booked" : ""}" data-slot="${slot}">
-    <div class="slot-top"><span class="si">${slot === "morning" ? I.sun : I.moon}</span><b>${slot === "morning" ? "Morning" : "Evening"}</b>
-      <div class="seg" role="radiogroup" aria-label="${slot} status"><button type="button" data-v="available" class="${st === "available" ? "on" : ""}">Free</button><button type="button" data-v="booked" class="${st === "booked" ? "on" : ""}">Booked</button></div></div>
-    <div class="slot-body"><div><div class="slot-fields">
-      <div class="full"><label class="lbl">Event / function</label><input data-f="event_name" placeholder="e.g. Sharma–Iyer Wedding" value="${esc(ex.event_name)}"></div>
-      <div><label class="lbl">Customer name</label><input data-f="customer_name" value="${esc(ex.customer_name)}"></div>
-      <div><label class="lbl">Customer phone</label><input data-f="customer_phone" type="tel" inputmode="tel" value="${esc(ex.customer_phone)}"></div>
-      <div><label class="lbl">Guests</label><input data-f="guest_count" type="number" inputmode="numeric" min="0" value="${esc(ex.guest_count)}"></div>
-      <div><label class="lbl">Source</label><select data-f="booking_source">${["", "Walk-in", "Phone", "WhatsApp", "Website enquiry", "Referral", "Other"].map(o => `<option ${String(ex.booking_source || "") === o ? "selected" : ""} value="${o}">${o || "—"}</option>`).join("")}</select></div>
-      <div class="full"><label class="lbl">Slot notes</label><textarea data-f="manager_notes" placeholder="Advance received? Menu? Decor? Anything the team should know…">${esc(ex.manager_notes)}</textarea></div>
-      ${ex.enquiry_id ? '<div class="link-note">Linked to a confirmed website enquiry.</div>' : ""}
-    </div></div></div></div>`;
+  const dis = ro ? "disabled" : "";
+  const sources = ["", "Walk-in", "Phone", "WhatsApp", "Website enquiry", "Referral", "Corporate", "Other"];
+  return `<div class="slot ${st === "booked" ? "booked" : ""}" data-slot="${slot}" data-had="${ex.date ? 1 : 0}">
+    <div class="slot-top"><span class="si">${slot === "morning" ? I.sun : I.moon}</span><b>${slot === "morning" ? "Morning" : "Evening"}${ex.booking_ref ? `<small>${esc(ex.booking_ref)}</small>` : ""}</b>
+      <div class="seg" role="radiogroup" aria-label="${slot} status"><button type="button" data-v="available" class="${st === "available" ? "on" : ""}" ${dis}>Free</button><button type="button" data-v="booked" class="${st === "booked" ? "on" : ""}" ${dis}>Booked</button></div></div>
+    <div class="slot-body"><div>
+      <div class="cancel-box"><div class="warn">Cancelling <b>${esc(ex.event_name || ex.customer_name || "this booking")}</b>. It stays in the history log with your reason.</div>
+        <div class="reasons">${CANCEL_REASONS.map(x => `<button type="button">${esc(x)}</button>`).join("")}</div>
+        <textarea data-reason placeholder="Reason for cancelling (required)" style="min-height:64px"></textarea>
+        <button type="button" class="btn light sm" data-undo style="margin-top:8px">Keep the booking</button></div>
+      <div class="slot-fields">
+        <div class="full"><label class="lbl">Event / function</label><input data-f="event_name" placeholder="e.g. Sharma–Iyer Wedding" value="${esc(ex.event_name)}" ${dis}></div>
+        <div><label class="lbl">Customer name</label><input data-f="customer_name" value="${esc(ex.customer_name)}" ${dis}></div>
+        <div><label class="lbl">Customer phone</label><input data-f="customer_phone" type="tel" inputmode="tel" value="${esc(ex.customer_phone)}" ${dis}></div>
+        <div><label class="lbl">Guests</label><input data-f="guest_count" type="number" inputmode="numeric" min="0" value="${esc(ex.guest_count)}" ${dis}></div>
+        <div><label class="lbl">Source</label><select data-f="booking_source" ${dis}>${sources.map(o => `<option ${String(ex.booking_source || "") === o ? "selected" : ""} value="${o}">${o || "—"}</option>`).join("")}</select></div>
+        ${V3 ? `<div><label class="lbl">Total amount ₹</label><input data-f="total_amount" type="number" inputmode="decimal" min="0" value="${esc(ex.total_amount)}" ${dis}></div>
+        <div><label class="lbl">Advance paid ₹</label><input data-f="advance_amount" type="number" inputmode="decimal" min="0" value="${esc(ex.advance_amount)}" ${dis}></div>
+        <div class="balance" data-bal></div>` : ""}
+        <div class="full"><label class="lbl">Notes for the team</label><textarea data-f="manager_notes" placeholder="Menu, decor, timings, anything the team should know…" ${dis}>${esc(ex.manager_notes)}</textarea></div>
+        ${ex.enquiry_id ? '<div class="link-note">Came from a website enquiry.</div>' : ""}
+        ${ex.date && V3 && can("edit_bookings") ? `<div class="slot-actions"><button type="button" class="btn light sm" data-move>${I.move}Move to another date</button>${ex.customer_phone ? `<a class="btn light sm" href="tel:${esc(ex.customer_phone)}">${I.phone}Call</a><a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${waNum(ex.customer_phone)}">${I.wa}</a>` : ""}</div>` : ""}
+      </div></div></div></div>`;
 }
 
-function openDate(k, keepOpen) {
+async function openDate(k, keepOpen) {
   selected = k;
   document.querySelectorAll(".day.sel").forEach(x => x.classList.remove("sel"));
   document.querySelector(`.day[data-k="${k}"]`)?.classList.add("sel");
   const r = rows[k] || { morning_status: "available", evening_status: "available" };
   const muOn = isMu(mus[k]);
+  const ro = !can("edit_bookings");
   const dayEnqs = enqs.filter(e => e.event_date === k && OPEN.includes(e.status || "new"));
   const past = new Date(k + "T00:00:00") < today();
   const ed = $("editor");
+  ed.dataset.k = k;
   ed.innerHTML = `
-    <div class="ed-head"><div><small>${past ? "Past date" : "Edit date"}</small><h2>${fmt(k)}</h2>
+    <div class="ed-head"><div><small>${past ? "Past date" : ro ? "View date" : "Edit date"}</small><h2>${fmt(k)}</h2>
       <div class="tagrow">${muOn ? '<span class="tagx">❋ Muhurtham</span>' : ""}${dayEnqs.length ? `<span class="tagx">${dayEnqs.length} open enquir${dayEnqs.length > 1 ? "ies" : "y"}</span>` : ""}</div></div>
       <button class="ed-close" id="edClose" aria-label="Close">×</button></div>
-    <div class="switch"><div><b>❋ Muhurtham date</b><small>${mus[k]?.admin_override != null ? "Manually set by admin" : mus[k] ? "From the muhurtham calendar" : "Not in the muhurtham calendar"}</small></div><label class="tog"><input type="checkbox" id="muTog" ${muOn ? "checked" : ""} aria-label="Muhurtham date"><span></span></label></div>
-    ${slotHtml("morning", r)}${slotHtml("evening", r)}
-    ${dayEnqs.length ? `<div class="date-enq"><h4>Open enquiries for this date</h4>${dayEnqs.map(e => `<div class="mini"><div class="who"><b>${esc(e.name)}</b><small>${esc(e.slot)} · ${esc(e.event_type)} · ${esc(STATUS[e.status || "new"]?.label)}</small></div><a class="btn light sm" href="tel:${esc(e.phone)}">${I.phone}</a><button class="btn gold sm" data-confirm="${e.id}">Confirm</button></div>`).join("")}</div>` : ""}
-    <label class="lbl" for="editNote">General note (whole day)</label><textarea id="editNote" placeholder="Any general note about this date…">${esc(r.manager_note || "")}</textarea>
-    ${r.updated_at ? `<div class="updated">Last updated ${ago(r.updated_at)}</div>` : ""}
-    <div class="save-bar"><span class="dirty" id="dirtyFlag">Unsaved</span><button class="btn" id="saveDate">Save changes</button></div>`;
+    ${ro ? '<div class="ro">View only. Your role can see bookings but not change them.</div>' : ""}
+    <div class="switch"><div><b>❋ Muhurtham date</b><small>${mus[k]?.admin_override != null ? "Set manually by the team" : mus[k] ? "From the muhurtham calendar" : "Not in the muhurtham calendar"}</small></div><label class="tog"><input type="checkbox" id="muTog" ${muOn ? "checked" : ""} ${can("edit_muhurtham") ? "" : "disabled"} aria-label="Muhurtham date"><span></span></label></div>
+    ${slotHtml("morning", r, ro)}${slotHtml("evening", r, ro)}
+    ${dayEnqs.length ? `<div class="date-enq"><h4>Open enquiries for this date</h4>${dayEnqs.map(e => `<div class="mini"><div class="who"><b>${esc(e.name)}</b><small>${esc(e.slot)} · ${esc(e.event_type)} · ${esc(STATUS[e.status || "new"]?.label)}</small></div><a class="btn light sm" href="tel:${esc(e.phone)}" aria-label="Call">${I.phone}</a>${can("edit_bookings") ? `<button class="btn gold sm" data-confirm="${e.id}">Confirm</button>` : ""}</div>`).join("")}</div>` : ""}
+    <label class="lbl" for="editNote">Note for the whole day</label><textarea id="editNote" placeholder="Anything about this date…" ${ro ? "disabled" : ""}>${esc(r.manager_note || "")}</textarea>
+    ${r.updated_at ? `<div class="updated">Last changed ${ago(r.updated_at)}</div>` : ""}
+    ${V3 && can("view_log") ? '<div class="day-log"><h4>History for this date</h4><div id="dayLog" class="small">Loading…</div></div>' : ""}
+    ${ro ? "" : '<div class="save-bar"><span class="dirty" id="dirtyFlag">Unsaved</span><button class="btn" id="saveDate">Save changes</button></div>'}`;
   ed.scrollTop = 0;
   if (!keepOpen) openEditorSheet();
-  const markDirty = () => { dirty = true; $("dirtyFlag").classList.add("on"); };
+  $("edClose").onclick = closeEditor;
+  ed.querySelectorAll("[data-confirm]").forEach(b => b.onclick = () => setStatus(b.dataset.confirm, "confirmed", b));
+  ed.querySelectorAll("[data-move]").forEach(b => b.onclick = () => moveBooking(k, b.closest(".slot").dataset.slot));
+  if (V3 && can("view_log")) sb.from("activity_log").select("*").eq("event_date", k).order("created_at", { ascending: false }).limit(30).then(({ data }) => {
+    const el = $("dayLog"); if (!el || ed.dataset.k !== k) return;
+    el.innerHTML = (data || []).length ? data.map(l => logHtml(l, true)).join("") : "Nothing recorded for this date yet.";
+  });
+  if (ro) return;
+  const markDirty = () => { dirty = true; $("dirtyFlag")?.classList.add("on"); };
+  const updBal = slot => {
+    const el = slot.querySelector("[data-bal]"); if (!el) return;
+    const tot = +slot.querySelector("[data-f=total_amount]").value || 0, adv = +slot.querySelector("[data-f=advance_amount]").value || 0;
+    el.className = "balance" + (tot - adv > 0 ? " due" : "");
+    el.innerHTML = tot ? `<span>Balance to collect</span><b>${money(Math.max(tot - adv, 0))}</b>` : "<span>Add the total to track the balance</span>";
+  };
+  ed.querySelectorAll(".slot").forEach(updBal);
   ed.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
-    const slot = b.closest(".slot");
+    const slot = b.closest(".slot"), had = slot.dataset.had === "1";
     slot.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b));
-    slot.classList.toggle("booked", b.dataset.v === "booked");
-    if (b.dataset.v === "booked") setTimeout(() => slot.querySelector("[data-f=event_name]").focus({ preventScroll: true }), 300);
+    const booked = b.dataset.v === "booked";
+    slot.classList.toggle("booked", booked);
+    slot.classList.toggle("cancelling", !booked && had && V3);
+    if (booked) setTimeout(() => slot.querySelector("[data-f=event_name]").focus({ preventScroll: true }), 300);
+    else if (had && V3) setTimeout(() => slot.querySelector("[data-reason]").focus({ preventScroll: true }), 300);
     markDirty();
   });
-  ed.querySelectorAll("input,textarea,select").forEach(x => x.addEventListener("input", markDirty));
-  $("edClose").onclick = closeEditor;
+  ed.querySelectorAll(".cancel-box .reasons button").forEach(b => b.onclick = () => {
+    const box = b.closest(".cancel-box"); box.querySelectorAll(".reasons button").forEach(x => x.classList.toggle("on", x === b));
+    box.querySelector("[data-reason]").value = b.textContent; markDirty();
+  });
+  ed.querySelectorAll("[data-undo]").forEach(b => b.onclick = () => b.closest(".slot").querySelector('.seg button[data-v=booked]').click());
+  ed.querySelectorAll("input,textarea,select").forEach(x => x.addEventListener("input", () => { markDirty(); const s = x.closest(".slot"); if (s) updBal(s); }));
   $("saveDate").onclick = () => saveDate(k);
-  ed.querySelectorAll("[data-confirm]").forEach(b => b.onclick = () => setStatus(b.dataset.confirm, "confirmed", b));
 }
 
 async function saveDate(k) {
   const ed = $("editor"), btn = $("saveDate");
   const status = slot => ed.querySelector(`.slot[data-slot=${slot}] .seg .on`).dataset.v;
-  // Warn before freeing a slot that came from a confirmed website enquiry.
+  const fields = slot => { const o = {}; ed.querySelectorAll(`.slot[data-slot=${slot}] [data-f]`).forEach(x => o[x.dataset.f] = x.value.trim()); return o; };
+  const reason = slot => ed.querySelector(`.slot[data-slot=${slot}] [data-reason]`)?.value.trim() || "";
   for (const slot of ["morning", "evening"]) {
-    const ex = bookings[k + ":" + slot];
-    if (status(slot) === "available" && ex?.enquiry_id && !confirm(`The ${slot} slot is linked to a confirmed enquiry (${ex.customer_name || ex.event_name || ""}). Free it anyway?`)) return;
+    if (status(slot) === "available" && bookings[k + ":" + slot] && V3 && !reason(slot)) {
+      toast(`Please give a reason for cancelling the ${slot} booking.`, true);
+      ed.querySelector(`.slot[data-slot=${slot}] [data-reason]`).focus(); return;
+    }
   }
-  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Saving…';
+  busy(btn, true, "Saving…");
   try {
-    const payload = { date: k, morning_status: status("morning"), evening_status: status("evening"), manager_note: $("editNote").value.trim() || null, updated_at: new Date().toISOString() };
-    if (me?.id) payload.updated_by = me.id;
-    let { error } = await sb.from("calendar_dates").upsert(payload, { onConflict: "date" });
-    if (error) throw error;
-    for (const slot of ["morning", "evening"]) {
-      const box = ed.querySelector(`.slot[data-slot=${slot}]`);
-      if (status(slot) === "booked") {
-        const v = f => box.querySelector(`[data-f=${f}]`).value.trim() || null;
-        const bp = { date: k, slot, event_name: v("event_name"), customer_name: v("customer_name"), customer_phone: v("customer_phone"), manager_notes: v("manager_notes"), guest_count: v("guest_count") ? parseInt(v("guest_count"), 10) : null, booking_source: v("booking_source"), updated_at: new Date().toISOString() };
-        if (me?.id) bp.updated_by = me.id;
-        let r = await sb.from("booking_details").upsert(bp, { onConflict: "date,slot" });
-        if (r.error && /guest_count|booking_source/.test(r.error.message)) { delete bp.guest_count; delete bp.booking_source; r = await sb.from("booking_details").upsert(bp, { onConflict: "date,slot" }); }
-        if (r.error) throw new Error("Booking details: " + r.error.message);
-      } else if (bookings[k + ":" + slot]) {
-        const r = await sb.from("booking_details").delete().eq("date", k).eq("slot", slot);
-        if (r.error) throw new Error("Booking details: " + r.error.message);
-      }
-    }
     const want = $("muTog").checked;
-    if (want !== isMu(mus[k])) {
-      const mp = { date: k, admin_override: want, is_muhurtham: mus[k] ? (mus[k].is_muhurtham ?? want) : want, admin_note: want ? "Marked by manager" : "Removed by manager", updated_at: new Date().toISOString() };
-      if (!mus[k]) mp.source = "Manager";
-      if (me?.id) mp.updated_by = me.id;
-      const r = await sb.from("muhurtham_dates").upsert(mp, { onConflict: "date" });
-      if (r.error) throw new Error("Muhurtham: " + r.error.message);
-    }
+    if (V3) {
+      const p = { morning_status: status("morning"), evening_status: status("evening"), manager_note: $("editNote").value.trim(),
+        morning: fields("morning"), evening: fields("evening"), morning_reason: reason("morning"), evening_reason: reason("evening") };
+      if (can("edit_muhurtham") && want !== isMu(mus[k])) p.muhurtham = want;
+      const { error } = await sb.rpc("save_date", { p_date: k, p_data: p });
+      if (error) throw error;
+    } else await legacySave(k, status, fields, want);
     dirty = false;
     toast("Saved · " + fmt(k, { day: "numeric", month: "short" }));
-    await Promise.all([loadMonth(), loadBookings()]);
+    await Promise.all([loadMonth(), loadBookings(), loadRecent()]);
     openDate(k, true);
-  } catch (err) {
-    toast(err.message || String(err), true);
-    btn.disabled = false; btn.textContent = "Save changes";
+  } catch (err) { toast(err.message || String(err), true); busy(btn, false); }
+}
+async function legacySave(k, status, fields, want) {
+  const payload = { date: k, morning_status: status("morning"), evening_status: status("evening"), manager_note: $("editNote").value.trim() || null, updated_at: new Date().toISOString(), updated_by: me.user_id };
+  let { error } = await sb.from("calendar_dates").upsert(payload, { onConflict: "date" });
+  if (error) throw error;
+  for (const slot of ["morning", "evening"]) {
+    if (status(slot) === "booked") {
+      const f = fields(slot), bp = { date: k, slot, event_name: f.event_name || null, customer_name: f.customer_name || null, customer_phone: f.customer_phone || null, manager_notes: f.manager_notes || null, guest_count: f.guest_count ? parseInt(f.guest_count, 10) : null, booking_source: f.booking_source || null, updated_at: new Date().toISOString(), updated_by: me.user_id };
+      const r = await sb.from("booking_details").upsert(bp, { onConflict: "date,slot" });
+      if (r.error) throw new Error("Booking details: " + r.error.message);
+    } else if (bookings[k + ":" + slot]) {
+      const r = await sb.from("booking_details").delete().eq("date", k).eq("slot", slot);
+      if (r.error) throw new Error("Booking details: " + r.error.message);
+    }
+  }
+  if (want !== isMu(mus[k])) {
+    const mp = { date: k, admin_override: want, is_muhurtham: mus[k] ? (mus[k].is_muhurtham ?? want) : want, admin_note: want ? "Marked by manager" : "Removed by manager", updated_at: new Date().toISOString(), updated_by: me.user_id };
+    if (!mus[k]) mp.source = "Manager";
+    const r = await sb.from("muhurtham_dates").upsert(mp, { onConflict: "date" });
+    if (r.error) throw new Error("Muhurtham: " + r.error.message);
   }
 }
 
+async function moveBooking(k, slot) {
+  if (!(await guard())) return;
+  const b = bookings[k + ":" + slot];
+  const r = await dialog({
+    title: "Move booking", text: `${b?.event_name || b?.customer_name || "Booking"} · ${fmt(k, { day: "numeric", month: "short", year: "numeric" })} ${slot}`,
+    html: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="lbl">New date</label><input type="date" id="mvDate" value="${k}"></div><div><label class="lbl">Slot</label><select id="mvSlot"><option value="morning" ${slot === "morning" ? "selected" : ""}>Morning</option><option value="evening" ${slot === "evening" ? "selected" : ""}>Evening</option></select></div></div>`,
+    reasons: ["Customer requested a new date", "Switched morning / evening", "Venue scheduling"], reasonRequired: true, ok: "Move booking",
+    validate: d => { const nd = d.querySelector("#mvDate").value, ns = d.querySelector("#mvSlot").value; return !nd ? "Pick a date" : (nd === k && ns === slot) ? "Choose a different date or slot" : ""; }
+  });
+  if (!r) return;
+  const nd = r.box.querySelector("#mvDate").value, ns = r.box.querySelector("#mvSlot").value;
+  const { error } = await sb.rpc("move_booking", { p_date: k, p_slot: slot, p_new_date: nd, p_new_slot: ns, p_reason: r.reason });
+  if (error) return toast(error.message, true);
+  toast(`Moved to ${fmt(nd, { day: "numeric", month: "short" })} ${ns}`);
+  await Promise.all([loadBookings(), loadRecent(), loadEnquiries()]);
+  goToDate(nd);
+}
+
 /* ---------- ENQUIRIES ---------- */
-let calForEnq = {};
 async function loadEnquiries() {
   if (!sb) return;
   const { data, error } = await sb.from("enquiries").select("*").order("created_at", { ascending: false });
@@ -694,44 +1231,42 @@ async function loadEnquiries() {
   enqs = data || [];
   const dates = [...new Set(enqs.filter(e => OPEN.includes(e.status || "new")).map(e => e.event_date))];
   calForEnq = {};
-  if (dates.length) {
-    const { data: cd } = await sb.from("calendar_dates").select("date,morning_status,evening_status").in("date", dates);
-    (cd || []).forEach(r => calForEnq[r.date] = r);
-  }
+  if (dates.length) { const { data: cd } = await sb.from("calendar_dates").select("date,morning_status,evening_status").in("date", dates); (cd || []).forEach(r => calForEnq[r.date] = r); }
   const n = enqs.filter(e => (e.status || "new") === "new").length;
   $("newBadge").textContent = n || "";
   document.title = n ? `(${n}) KVN Manager` : "KVN Manager";
   renderEnquiries();
-  if (appStarted) renderStats();
+  if (appStarted) { renderStats(); if (!$("todayTab").classList.contains("hidden")) renderToday(); }
 }
 function renderEnquiries() {
   const counts = { open: 0, all: enqs.length };
   Object.keys(STATUS).forEach(s => counts[s] = 0);
-  enqs.forEach(e => { const s = e.status || "new"; counts[s]++; if (OPEN.includes(s)) counts.open++; });
-  const chipDefs = [["open", "Open"], ["new", "New"], ["contacted", "Contacted"], ["advance_paid", "Advance paid"], ["confirmed", "Confirmed"], ["declined", "Declined"], ["all", "All"]];
-  $("chips").innerHTML = chipDefs.map(([v, l]) => `<button class="chip ${filter === v ? "on" : ""}" data-v="${v}">${l} <em>${counts[v]}</em></button>`).join("");
+  enqs.forEach(e => { const s = e.status || "new"; counts[s] = (counts[s] || 0) + 1; if (OPEN.includes(s)) counts.open++; });
+  const defs = [["open", "Open"], ["new", "New"], ["contacted", "Contacted"], ["advance_paid", "Advance paid"], ["confirmed", "Confirmed"], ["declined", "Declined"], ["cancelled", "Cancelled"], ["all", "All"]];
+  $("chips").innerHTML = defs.filter(([v]) => counts[v] || ["open", "new", "all"].includes(v)).map(([v, l]) => `<button class="chip ${filter === v ? "on" : ""}" data-v="${v}">${l} <em>${counts[v] || 0}</em></button>`).join("");
   $("chips").querySelectorAll(".chip").forEach(c => c.onclick = () => { filter = c.dataset.v; renderEnquiries(); });
   const q = $("q").value.trim().toLowerCase();
   let list = enqs.filter(e => { const s = e.status || "new"; return filter === "all" || (filter === "open" ? OPEN.includes(s) : s === filter); });
   if (q) list = list.filter(e => [e.name, e.phone, e.email, e.event_type, e.message, e.event_date, fmt(e.event_date, { day: "numeric", month: "long" })].join(" ").toLowerCase().includes(q));
   if ($("sort").value === "date") list = [...list].sort((a, b) => a.event_date.localeCompare(b.event_date));
-  if (!list.length) { $("enquiries").innerHTML = `<div class="empty-state" style="grid-column:1/-1">No enquiries ${q ? "match your search" : "in this view"}.</div>`; return; }
-  const tk = todayKey();
+  if (!list.length) { $("enquiries").innerHTML = `<div class="empty-state" style="grid-column:1/-1">No enquiries ${q ? "match your search" : "here"}.</div>`; return; }
+  const tk = todayKey(), canE = can("manage_enquiries"), canB = can("edit_bookings");
   $("enquiries").innerHTML = list.map((r, i) => {
     const s = r.status || "new", meta = STATUS[s] || STATUS.new, cal = calForEnq[r.event_date] || {};
     const clash = OPEN.includes(s) ? slotsOf(r.slot).filter(sl => cal[sl + "_status"] === "booked") : [];
     const dt = new Date(r.event_date + "T00:00:00");
-    const pastEvent = r.event_date < tk;
-    return `<article class="enq ${s === "declined" || s === "confirmed" ? "resolved" : ""}" style="--c:${meta.c};animation-delay:${Math.min(i, 12) * 30}ms">
+    const opts = Object.entries(STATUS).filter(([v]) => canB || (v !== "confirmed" && v !== "cancelled") || v === s);
+    return `<article class="enq ${["declined", "confirmed", "cancelled"].includes(s) ? "resolved" : ""}" style="--c:${meta.c};animation-delay:${Math.min(i, 12) * 30}ms">
       <div class="enq-top"><div><b>${esc(r.name || "Unnamed")}</b><small>${esc(r.event_type || "Event")} · received ${ago(r.created_at)}</small></div><span class="st">${meta.label}</span></div>
-      <div class="enq-date"><span class="d"><b>${dt.getDate()}</b><small>${dt.toLocaleDateString("en-IN", { month: "short" })}</small></span><span class="t">${fmt(r.event_date, { weekday: "long" })}, ${dt.getFullYear()}${pastEvent ? " · past" : ""}<small>${esc(r.slot)}${r.guest_count ? " · " + esc(r.guest_count) + " guests" : ""}</small></span><button class="btn light sm" data-go="${r.event_date}" title="Open in calendar">${I.cal}</button></div>
+      <div class="enq-date"><span class="d"><b>${dt.getDate()}</b><small>${dt.toLocaleDateString("en-IN", { month: "short" })}</small></span><span class="t">${fmt(r.event_date, { weekday: "long" })}, ${dt.getFullYear()}${r.event_date < tk ? " · past" : ""}<small>${esc(r.slot)}${r.guest_count ? " · " + esc(r.guest_count) + " guests" : ""}</small></span><button class="btn light sm" data-go="${r.event_date}" title="Open in calendar" aria-label="Open in calendar">${I.cal}</button></div>
       ${clash.length ? `<div class="warn">⚠ ${clash.map(x => x[0].toUpperCase() + x.slice(1)).join(" & ")} already booked on this date</div>` : ""}
       <div class="info"><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>${r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ""}</div>
       ${r.message ? `<p>${esc(r.message)}</p>` : ""}
+      ${r.status_reason && ["declined", "cancelled"].includes(s) ? `<div class="why">Reason: ${esc(r.status_reason)}</div>` : ""}
       <div class="enq-actions">
-        <select data-id="${r.id}" class="status-select" aria-label="Status">${Object.entries(STATUS).map(([v, o]) => `<option value="${v}" ${s === v ? "selected" : ""}>${o.label}</option>`).join("")}</select>
+        <select data-id="${r.id}" class="status-select" aria-label="Status" ${canE ? "" : "disabled"}>${opts.map(([v, o]) => `<option value="${v}" ${s === v ? "selected" : ""}>${o.label}</option>`).join("")}</select>
         <a class="btn light sm" href="tel:${esc(r.phone)}">${I.phone}Call</a>
-        <a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent(`Hello ${r.name || ""}, thank you for your enquiry with KVN Weddings & Conventions for ${fmt(r.event_date, { day: "numeric", month: "long", year: "numeric" })} (${r.slot}).`)}">${I.wa}</a>
+        <a class="btn green sm" target="_blank" rel="noopener" aria-label="WhatsApp" href="https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent(`Hello ${r.name || ""}, thank you for your enquiry with KVN Weddings & Conventions for ${fmt(r.event_date, { day: "numeric", month: "long", year: "numeric" })} (${r.slot}).`)}">${I.wa}</a>
       </div></article>`;
   }).join("");
   $("enquiries").querySelectorAll(".status-select").forEach(s => s.onchange = () => setStatus(s.dataset.id, s.value, s));
@@ -742,61 +1277,138 @@ $("sort").onchange = renderEnquiries;
 
 async function setStatus(id, status, el) {
   const e = enqs.find(x => x.id === id);
-  if (status === "confirmed" && !confirm(`Confirm ${e?.name || "this enquiry"}? This books the ${e?.slot || ""} slot(s) on ${e ? fmt(e.event_date, { day: "numeric", month: "short", year: "numeric" }) : "the date"} in the calendar.`)) { if (el?.tagName === "SELECT") el.value = e?.status || "new"; return; }
-  if (e?.status === "confirmed" && status !== "confirmed" && !confirm("This enquiry is confirmed. Changing it will free its booked slot(s) in the calendar. Continue?")) { if (el?.tagName === "SELECT") el.value = "confirmed"; return; }
+  const revert = () => { if (el?.tagName === "SELECT") el.value = e?.status || "new"; };
+  let reason = "";
+  if (status === "confirmed") {
+    const r = await dialog({ title: "Confirm booking?", text: `${e?.name}: this books the ${e?.slot.toLowerCase()} slot${e?.slot === "Full Day" ? "s" : ""} on ${fmt(e.event_date, { day: "numeric", month: "long", year: "numeric" })}.`, ok: "Confirm & book" });
+    if (!r) return revert();
+  } else if (status === "declined" || status === "cancelled") {
+    const r = await dialog({
+      title: status === "declined" ? "Decline enquiry" : "Cancel booking", ok: status === "declined" ? "Decline" : "Cancel booking", danger: true, reasonRequired: true,
+      text: e?.status === "confirmed" ? "This frees the booked slot(s) in the calendar. The reason is kept in the history." : "The reason is kept in the history.",
+      reasons: status === "declined" ? DECLINE_REASONS : CANCEL_REASONS, cancelText: "Back"
+    });
+    if (!r) return revert();
+    reason = r.reason;
+  } else if (e?.status === "confirmed") {
+    const r = await dialog({ title: "Undo confirmation?", text: "This frees the booked slot(s) in the calendar.", reasons: CANCEL_REASONS, reasonRequired: true, ok: "Continue", danger: true });
+    if (!r) return revert();
+    reason = r.reason;
+  }
   if (el) el.disabled = true;
-  // update_enquiry_status keeps the calendar in sync (books / frees slots); fall back to a plain update if the RPC is missing.
-  let { error } = await sb.rpc("update_enquiry_status", { p_enquiry_id: id, p_status: status });
-  if (error && /function|schema cache|not find/i.test(error.message)) ({ error } = await sb.from("enquiries").update({ status }).eq("id", id));
+  let res = V3 ? await sb.rpc("set_enquiry_status", { p_enquiry_id: id, p_status: status, p_reason: reason || null }) : { error: { message: "function" } };
+  if (res.error && isMissingFn(res.error)) res = await sb.rpc("update_enquiry_status", { p_enquiry_id: id, p_status: status });
+  if (res.error && isMissingFn(res.error)) res = await sb.from("enquiries").update({ status }).eq("id", id);
   if (el) el.disabled = false;
-  if (error) { toast(error.message, true); if (el?.tagName === "SELECT") el.value = e?.status || "new"; return; }
+  if (res.error) { toast(res.error.message, true); return revert(); }
   toast(`${e?.name || "Enquiry"} → ${STATUS[status].label}`);
-  await loadEnquiries();
-  if (status === "confirmed" || e?.status === "confirmed") { await Promise.all([loadMonth(), loadBookings()]); if (selected) openDate(selected, true); }
+  await Promise.all([loadEnquiries(), loadRecent()]);
+  if (status === "confirmed" || e?.status === "confirmed") { await Promise.all([loadMonth(), loadBookings()]); if (selected && $("editor").dataset.k) openDate(selected, true); }
 }
 
 /* ---------- BOOKINGS ---------- */
-let upcoming = [];
+let pastB = null, cancelledB = null;
 async function loadBookings() {
-  const { data, error } = await sb.from("booking_details").select("*").gte("date", todayKey()).order("date", { ascending: true }).limit(300);
+  const { data, error } = await sb.from("booking_details").select("*").gte("date", todayKey()).order("date", { ascending: true }).limit(500);
   if (error) { $("bookings").innerHTML = '<div class="msg err">' + esc(error.message) + "</div>"; return; }
   upcoming = (data || []).sort((a, b) => a.date.localeCompare(b.date) || (a.slot === "morning" ? -1 : 1));
-  window.KVN_NEXT_BOOKING = upcoming[0] || null;
+  pastB = null; cancelledB = null;
   renderBookings();
-  if (appStarted) renderStats();
 }
-function renderBookings() {
+async function renderBookings() {
+  const views = [["upcoming", "Upcoming"], ["past", "Past"]].concat(V3 && can("view_log") ? [["cancelled", "Cancelled"]] : []);
+  $("bkChips").innerHTML = views.map(([v, l]) => `<button class="chip ${bkView === v ? "on" : ""}" data-v="${v}">${l}${v === "upcoming" ? ` <em>${upcoming.length}</em>` : ""}</button>`).join("");
+  $("bkChips").querySelectorAll(".chip").forEach(c => c.onclick = () => { bkView = c.dataset.v; renderBookings(); });
+  let list;
+  if (bkView === "upcoming") list = upcoming;
+  else if (bkView === "past") {
+    if (!pastB) { $("bookings").innerHTML = '<div class="empty-state">Loading…</div>'; const { data } = await sb.from("booking_details").select("*").lt("date", todayKey()).order("date", { ascending: false }).limit(300); pastB = data || []; }
+    list = pastB;
+  } else {
+    if (!cancelledB) { $("bookings").innerHTML = '<div class="empty-state">Loading…</div>'; const { data } = await sb.from("activity_log").select("*").eq("action", "booking_cancelled").order("created_at", { ascending: false }).limit(300); cancelledB = (data || []).map(l => ({ ...(l.before || {}), date: l.event_date || l.before?.date, slot: l.slot || l.before?.slot, _log: l })); }
+    list = cancelledB;
+  }
   const q = $("bq").value.trim().toLowerCase();
-  const list = q ? upcoming.filter(b => [b.event_name, b.customer_name, b.customer_phone, b.manager_notes, b.date].join(" ").toLowerCase().includes(q)) : upcoming;
-  if (!list.length) { $("bookings").innerHTML = `<div class="empty-state">${q ? "No bookings match your search." : "No upcoming bookings yet."}</div>`; return; }
+  if (q) list = list.filter(b => [b.event_name, b.customer_name, b.customer_phone, b.manager_notes, b.date, b.booking_ref, b._log?.reason].join(" ").toLowerCase().includes(q));
+  if (!list.length) { $("bookings").innerHTML = `<div class="empty-state">${q ? "No bookings match your search." : bkView === "cancelled" ? "No cancellations recorded." : bkView === "past" ? "No past bookings." : "No upcoming bookings yet."}</div>`; return; }
   const groups = {};
-  list.forEach(b => { const g = b.date.slice(0, 7); (groups[g] = groups[g] || []).push(b); });
+  list.forEach(b => { const g = (b.date || "").slice(0, 7); (groups[g] = groups[g] || []).push(b); });
   $("bookings").innerHTML = Object.entries(groups).map(([g, items]) => `<div class="bk-group"><h3>${new Date(g + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })}<span>${items.length} slot${items.length > 1 ? "s" : ""}</span></h3>
-    ${items.map(b => { const d = new Date(b.date + "T00:00:00"); return `<div class="bk" data-go="${b.date}"><div class="d"><b>${d.getDate()}</b><small>${d.toLocaleDateString("en-IN", { weekday: "short" })}</small></div>
-      <div class="who"><b>${esc(b.event_name || "Booked")}</b><small>${esc(b.customer_name || "")}${b.customer_phone ? " · " + esc(b.customer_phone) : ""}${b.guest_count ? " · " + esc(b.guest_count) + " guests" : ""}</small></div>
-      <span class="slotpill ${b.slot}">${b.slot === "morning" ? "Morning" : "Evening"}</span></div>`; }).join("")}</div>`).join("");
+    ${items.map(b => {
+      const d = new Date(b.date + "T00:00:00"), due = b.total_amount ? Number(b.total_amount) - Number(b.advance_amount || 0) : 0, cx = !!b._log;
+      return `<div class="bk ${cx ? "cx" : ""}" ${cx ? "" : `data-go="${b.date}"`}><div class="d"><b>${d.getDate()}</b><small>${d.toLocaleDateString("en-IN", { weekday: "short" })}</small></div>
+      <div class="who"><b>${esc(b.event_name || b.customer_name || "Booked")}</b><small>${[b.customer_name, b.customer_phone, b.guest_count ? b.guest_count + " guests" : ""].filter(Boolean).map(esc).join(" · ")}</small>
+        ${cx ? `<small>Cancelled ${ago(b._log.created_at)} by ${esc(b._log.actor_name)}</small><div class="why">Reason: ${esc(b._log.reason || "—")}</div>` : ""}</div>
+      <div class="end"><span class="slotpill ${b.slot}">${b.slot === "morning" ? "Morning" : "Evening"}</span>${b.booking_ref ? `<span class="ref">${esc(b.booking_ref)}</span>` : ""}${!cx && due > 0 ? `<span class="due">Due ${money(due)}</span>` : ""}</div></div>`;
+    }).join("")}</div>`).join("");
   $("bookings").querySelectorAll("[data-go]").forEach(b => b.onclick = () => goToDate(b.dataset.go));
 }
 $("bq").addEventListener("input", renderBookings);
 
+/* ---------- TEAM ---------- */
+$("roleHelp").innerHTML = Object.entries(ROLES).map(([r, t]) => `<div><b>${r}</b>${t}</div>`).join("");
+async function loadTeam() {
+  if (!can("manage_team")) return;
+  const [m, inv] = await Promise.all([sb.from("manager_profiles").select("*").order("created_at"), sb.from("manager_invites").select("*").is("claimed_at", null).is("revoked_at", null).order("created_at", { ascending: false })]);
+  if (m.error) { $("teamList").innerHTML = `<div class="msg err">${esc(m.error.message)}</div>`; return; }
+  const roleOpts = cur => ["owner", "admin", "manager", "staff"].filter(r => r !== "owner" || me.role === "owner" || cur === "owner").map(r => `<option value="${r}" ${cur === r ? "selected" : ""}>${r[0].toUpperCase() + r.slice(1)}</option>`).join("");
+  $("teamList").innerHTML = (m.data || []).map(p => {
+    const self = p.user_id === me.user_id, locked = self || (p.role === "owner" && me.role !== "owner");
+    return `<div class="member ${p.active ? "" : "off"}"><span class="av">${esc(initials(p.display_name))}</span><div class="who"><b>${esc(p.display_name)}${self ? " (you)" : ""}</b><small>${esc(p.email || p.phone || "")}${p.last_seen_at ? " · last seen " + ago(p.last_seen_at) : ""}</small></div>
+      <select data-role="${p.user_id}" ${locked ? "disabled" : ""}>${roleOpts(p.role)}</select>
+      <label class="tog" title="${p.active ? "Has access" : "Access removed"}"><input type="checkbox" data-active="${p.user_id}" ${p.active ? "checked" : ""} ${locked ? "disabled" : ""}><span></span></label></div>`;
+  }).join("");
+  const invites = inv.data || [];
+  $("inviteWrap").classList.toggle("hidden", !invites.length);
+  $("inviteList").innerHTML = invites.map(i => `<div class="member"><span class="av" style="background:#e6dcc7;color:var(--wine)">${esc(initials(i.display_name))}</span><div class="who"><b>${esc(i.display_name)}</b><small>${esc(i.email || i.phone)} · ${esc(i.role)} · invited ${ago(i.created_at)}</small></div><button class="btn light sm" data-revoke="${i.id}">Withdraw</button></div>`).join("");
+  const upd = async (uid, role, active) => {
+    const { error } = await sb.rpc("update_member", { p_user_id: uid, p_role: role, p_active: active });
+    if (error) toast(error.message, true); else toast("Access updated");
+    loadTeam(); loadRecent();
+  };
+  $("teamList").querySelectorAll("[data-role]").forEach(s => s.onchange = () => upd(s.dataset.role, s.value, $("teamList").querySelector(`[data-active="${s.dataset.role}"]`).checked));
+  $("teamList").querySelectorAll("[data-active]").forEach(c => c.onchange = async () => {
+    if (!c.checked && !(await dialog({ title: "Remove access?", text: "They will no longer be able to open KVN Manager. Their past actions stay in the history.", ok: "Remove access", danger: true }))) { c.checked = true; return; }
+    upd(c.dataset.active, $("teamList").querySelector(`[data-role="${c.dataset.active}"]`).value, c.checked);
+  });
+  $("inviteList").querySelectorAll("[data-revoke]").forEach(b => b.onclick = async () => { const { error } = await sb.rpc("revoke_invite", { p_id: b.dataset.revoke }); if (error) toast(error.message, true); loadTeam(); });
+  [...$("invRole").options].forEach(o => o.disabled = o.value === "owner" && me.role !== "owner");
+}
+$("inviteForm").onsubmit = async e => {
+  e.preventDefault();
+  const email = $("invEmail").value.trim(), phone = $("invPhone").value.trim();
+  if (!email && !phone) return toast("Add an email or mobile number", true);
+  const b = e.submitter; busy(b, true, "Inviting…");
+  const { error } = await sb.rpc("invite_member", { p_name: $("invName").value.trim(), p_email: email || null, p_phone: phone || null, p_role: $("invRole").value });
+  busy(b, false);
+  if (error) return toast(error.message, true);
+  toast(`Invited ${$("invName").value.trim()}. They can now sign in with a code sent to ${email || phone}.`);
+  e.target.reset(); $("invRole").value = "manager"; loadTeam(); loadRecent();
+};
+
 /* ---------- EXPORT ---------- */
+function downloadCsv(name, rowsArr) {
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + rowsArr.map(r => r.map(q).join(",")).join("\n")], { type: "text/csv" }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 $("exportBtn").onclick = () => {
   const y = view.getFullYear(), m = view.getMonth(), dim = new Date(y, m + 1, 0).getDate();
-  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const out = [["Date", "Day", "Muhurtham", "Morning", "Morning event", "Morning customer", "Morning phone", "Evening", "Evening event", "Evening customer", "Evening phone", "Note"].join(",")];
+  const out = [["Date", "Day", "Muhurtham", "Slot", "Status", "Ref", "Event", "Customer", "Phone", "Guests", "Total", "Advance", "Balance", "Source", "Notes", "Day note"]];
   for (let d = 1; d <= dim; d++) {
-    const k = key(y, m, d), r = rows[k] || {}, mb = bookings[k + ":morning"] || {}, eb = bookings[k + ":evening"] || {};
-    out.push([k, fmt(k, { weekday: "short" }), isMu(mus[k]) ? "Yes" : "", r.morning_status || "available", mb.event_name, mb.customer_name, mb.customer_phone, r.evening_status || "available", eb.event_name, eb.customer_name, eb.customer_phone, r.manager_note].map(q).join(","));
+    const k = key(y, m, d), r = rows[k] || {};
+    for (const s of ["morning", "evening"]) {
+      const b = bookings[k + ":" + s] || {};
+      out.push([k, fmt(k, { weekday: "short" }), isMu(mus[k]) ? "Yes" : "", s, r[s + "_status"] || "available", b.booking_ref, b.event_name, b.customer_name, b.customer_phone, b.guest_count, b.total_amount, b.advance_amount, b.total_amount ? b.total_amount - (b.advance_amount || 0) : "", b.booking_source, b.manager_notes, s === "morning" ? r.manager_note : ""]);
+    }
   }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["\ufeff" + out.join("\n")], { type: "text/csv" }));
-  a.download = `KVN-${y}-${String(m + 1).padStart(2, "0")}.csv`;
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  downloadCsv(`KVN-${y}-${String(m + 1).padStart(2, "0")}.csv`, out);
+  if (V3) sb.rpc("log_event", { p_action: "export", p_summary: `Exported ${new Date(y, m, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" })} calendar` }).then(() => {});
 };
 
 /* ---------- MISC ---------- */
-async function refreshAll(quiet) { await Promise.all([loadMonth(), loadEnquiries(), loadBookings()]); if (!quiet) toast("Refreshed"); }
-$("refresh").onclick = async () => { const b = $("refresh"); b.style.transform = "rotate(360deg)"; b.style.transition = "transform .6s"; await refreshAll(); setTimeout(() => { b.style.transform = ""; b.style.transition = ""; }, 650); };
+async function refreshAll(quiet) { await Promise.all([loadMonth(), loadEnquiries(), loadBookings(), loadRecent()]); if (!$("todayTab").classList.contains("hidden")) renderToday(); if (!quiet) toast("Refreshed"); }
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; $("installBtn").classList.remove("hidden"); });
 $("installBtn").onclick = async () => { if (!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; $("installBtn").classList.add("hidden"); };

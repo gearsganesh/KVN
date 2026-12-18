@@ -1,4 +1,4 @@
-const CACHE = "kvn-manager-v2";
+const CACHE = "kvn-manager-v3";
 const APP_SHELL = [
   "/manager.html",
   "/config.js",

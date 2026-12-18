@@ -1,1 +1,1 @@
-KVN Website v2.0 (rework) - 2026-12-18
+KVN Website v3.0 (admin history, roles, OTP; birds; booking helpers) - 2026-12-18
