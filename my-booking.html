@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#3d0d21">
+<meta name="robots" content="noindex">
+<title>My Booking | KVN Weddings &amp; Conventions</title>
+<meta name="description" content="Share requests for your KVN booking: valet parking, wheelchair assistance, food, decoration and feedback.">
+<link rel="icon" type="image/png" href="assets/img/icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://xtdvdxpabxjryaqkcrcc.supabase.co" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="config.js" defer></script>
+<script src="assets/js/kvn-bg.js" defer></script>
+<style>
+:root{
+  --wine:#6b1637;--wine-deep:#3d0d21;--wine-soft:#8a2050;--wine-ink:#24070f;
+  --marigold:#e8a52e;--marigold-deep:#c48317;--gold:#d4af37;--gold-soft:#f0d689;
+  --cream:#fdf5e6;--ivory:#fffbf2;--ink:#2a1620;--muted:#6f5b62;--line:#f0dfb7;
+  --shadow:0 22px 55px rgba(61,13,33,.13);--ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{background:var(--cream);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font-family:'Manrope',system-ui,sans-serif;min-height:100dvh;-webkit-font-smoothing:antialiased}
+main,header,footer{position:relative;z-index:2}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:400;margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--marigold);outline-offset:2px}
+.hidden{display:none!important}
+a{color:var(--wine)}
+
+.top{position:relative;overflow:hidden;isolation:isolate;color:#fff;padding:22px 20px 90px;text-align:center;background:var(--wine-ink)}
+.top img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.9}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(36,7,15,.65),rgba(61,13,33,.6) 50%,rgba(36,7,15,.92))}
+.top .bar{display:flex;justify-content:space-between;align-items:center;max-width:980px;margin:0 auto 40px}
+.top .brand{display:inline-flex;background:rgba(255,251,242,.94);border-radius:14px;padding:6px 12px}
+.top .brand img{height:38px;width:auto;display:block}
+.top .home{color:#fff6df;text-decoration:none;font:800 .7rem 'Manrope';letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(240,214,137,.4);padding:10px 16px;border-radius:99px}
+.top .eyebrow{font:800 .66rem 'Manrope';letter-spacing:.32em;text-transform:uppercase;color:var(--gold-soft)}
+.top h1{font-size:clamp(2.4rem,6vw,4rem);margin:12px 0 10px;line-height:1}
+.top h1 em{color:var(--gold-soft)}
+.top p{margin:0 auto;max-width:560px;color:#f2e4cc;line-height:1.7}
+
+.wrap{max-width:980px;margin:-60px auto 0;padding:0 16px 60px}
+.card{background:rgba(255,251,242,.9);border:1px solid rgba(232,165,46,.28);border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:28px;animation:up .7s var(--ease) both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+label{display:block;font:800 .64rem 'Manrope';letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+input,select,textarea{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;background:#fff;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine);box-shadow:0 0 0 4px rgba(107,22,55,.1)}
+textarea{min-height:110px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:16px 26px;background:linear-gradient(135deg,var(--wine),var(--wine-soft));color:#fff;font:800 .8rem 'Manrope';letter-spacing:.12em;text-transform:uppercase;cursor:pointer;text-decoration:none;box-shadow:0 12px 26px rgba(107,22,55,.25);transition:transform .3s var(--ease),box-shadow .3s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.gold{background:linear-gradient(135deg,#f2c35c,#e8a52e);color:var(--wine-deep);box-shadow:0 12px 26px rgba(232,165,46,.3)}
+.btn.light{background:#fff;color:var(--wine);border:1px solid var(--line);box-shadow:none}
+.btn.wide{width:100%}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:.88rem;line-height:1.5}
+.msg.err{background:#fbe9ec;color:#8a2050;border:1px solid #eecad0}
+.msg.ok{background:#f2f7ea;color:#3f6a24;border:1px solid #d5e4bf}
+.small{font-size:.84rem;color:var(--muted);line-height:1.6}
+
+/* find */
+.find{max-width:520px;margin:0 auto}
+.find h2{font-size:1.7rem;color:var(--wine);text-align:center}
+.find .small{text-align:center;margin:6px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.find .btn{margin-top:20px}
+.help{text-align:center;margin-top:16px}
+
+/* booking */
+.bk-head{display:flex;gap:18px;align-items:center;position:relative;padding-right:70px}
+.bk-date{width:84px;height:84px;border-radius:20px;background:linear-gradient(150deg,var(--wine-deep),var(--wine));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 12px 26px rgba(107,22,55,.25);flex-shrink:0}
+.bk-date b{font:500 2.2rem 'Fraunces',Georgia,serif}
+.bk-date small{font:800 .6rem 'Manrope';letter-spacing:.18em;text-transform:uppercase;color:var(--gold-soft);margin-top:4px}
+.bk-head .t{flex:1;min-width:200px}
+.bk-head h2{font-size:1.8rem;color:var(--wine)}
+.bk-head .when{color:var(--muted);margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{font:800 .62rem 'Manrope';letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:#fff3d6;color:#9a6510}
+.pill.pm{background:var(--wine);color:#fde9be}
+.pill.ref{background:#f4efe6;color:var(--muted)}
+.signout{position:absolute;top:0;right:0;background:none;border:0;color:var(--muted);font:700 .78rem 'Manrope';text-decoration:underline;cursor:pointer;padding:6px}
+
+.sec{margin-top:28px}
+.sec h3{font-size:1.4rem;color:var(--wine);margin-bottom:4px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.cat{position:relative;border:1.5px solid var(--line);border-radius:18px;background:#fff;padding:16px 10px 14px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;transition:.3s var(--ease)}
+.cat:hover{border-color:var(--marigold);transform:translateY(-2px);box-shadow:0 10px 22px rgba(232,165,46,.16)}
+.cat.on{border-color:var(--wine);background:linear-gradient(160deg,#fff,#fbeef2);box-shadow:0 0 0 3px rgba(107,22,55,.1)}
+.cat .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#fff3d6;color:var(--marigold-deep)}
+.cat.on .ic{background:linear-gradient(135deg,var(--wine),var(--wine-soft));color:var(--gold-soft)}
+.cat .ic svg{width:24px;height:24px}
+.cat b{font-size:.86rem}
+.cat small{font-size:.72rem;color:var(--muted);line-height:1.35}
+.form{display:none;margin-top:16px;padding:20px;border-radius:18px;background:#fff;border:1px solid var(--line);animation:up .5s var(--ease) both}
+.form.on{display:block}
+.form h4{margin:0;font:500 1.2rem 'Fraunces',Georgia,serif;color:var(--wine)}
+.slotsel{display:flex;gap:8px;flex-wrap:wrap}
+.slotsel button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:10px 14px;font:700 .82rem 'Manrope';cursor:pointer}
+.slotsel button.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+.stars{display:flex;gap:6px;margin-top:4px}
+.stars button{width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.5rem;color:#d9cdb5;transition:.2s}
+.stars button.on{color:var(--marigold);border-color:var(--marigold);background:#fff8e6}
+.chipsugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chipsugg button{border:1px dashed var(--line);background:#fffaf0;border-radius:99px;padding:7px 11px;font:600 .76rem 'Manrope';color:var(--wine);cursor:pointer}
+.form .btn{margin-top:18px}
+
+.reqs{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.req{display:flex;gap:14px;padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line);animation:up .5s var(--ease) both}
+.req .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#fff3d6;color:var(--marigold-deep);flex-shrink:0}
+.req .ic svg{width:20px;height:20px}
+.req .tx{flex:1;min-width:0}
+.req .tx b{display:block}
+.req .tx p{margin:4px 0 0;font-size:.88rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.req .meta{font-size:.74rem;color:var(--muted);margin-top:4px}
+.req .reply{margin-top:8px;padding:8px 12px;border-radius:0 10px 10px 0;border-left:3px solid var(--marigold);background:#fff8e6;font-size:.84rem;color:#5c400b}
+.st{font:800 .6rem 'Manrope';letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:99px;height:max-content;white-space:nowrap}
+.st.new{background:#fff3d6;color:#9a6510}.st.acknowledged{background:#eaf2f9;color:#2f6690}.st.done{background:#eef6e6;color:#3f7a2a}.st.declined{background:#f4efe6;color:#8a7f74}
+.empty{padding:18px;border-radius:16px;border:1px dashed var(--line);text-align:center;color:var(--muted);font-size:.9rem}
+.contact{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:30px}
+footer{text-align:center;padding:10px 16px 40px;color:var(--muted);font-size:.8rem}
+
+@media(max-width:700px){
+  .top{padding:16px 14px 80px}
+  .top .bar{margin-bottom:28px}
+  .top .brand img{height:30px}
+  .card{padding:20px 16px;border-radius:22px}
+  .cats{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+  .bk-date{width:70px;height:70px}
+  .bk-date b{font-size:1.8rem}
+  .bk-head h2{font-size:1.35rem}
+  .bk-head{gap:14px;padding-right:0;padding-top:24px}
+  .bk-head .t{min-width:0}
+  .stars button{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="kvn-bg" aria-hidden="true"></div>
+<header class="top">
+  <img class="bg" src="assets/img/love_stage-1280.webp" srcset="assets/img/love_stage-640.webp 640w, assets/img/love_stage-1280.webp 1280w" sizes="100vw" alt="">
+  <div class="kvn-birds" style="z-index:-1"></div>
+  <div class="bar"><a class="brand" href="/"><img src="assets/img/header-logo.webp" alt="KVN Weddings &amp; Conventions" width="632" height="154"></a><a class="home" href="/">Website</a></div>
+  <div class="eyebrow">For our clients</div>
+  <h1>My <em>Booking</em></h1>
+  <p>Tell us what you need for your event: valet parking, wheelchair help, food, decoration or anything else. Share your feedback afterwards.</p>
+</header>
+
+<main class="wrap">
+  <!-- FIND -->
+  <section class="card find" id="findView">
+    <h2>Find your booking</h2>
+    <p class="small">Use the booking reference from your confirmation message and the phone number you gave us.</p>
+    <form id="findForm" novalidate>
+      <div class="grid2">
+        <div><label for="ref">Booking reference</label><input id="ref" placeholder="KVN-0001" autocomplete="off" autocapitalize="characters" required></div>
+        <div><label for="phone">Phone number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98400 12345" required></div>
+      </div>
+      <button class="btn wide" id="findBtn" type="submit">Open my booking</button>
+      <div id="findMsg"></div>
+    </form>
+    <p class="small help">Don't have your reference? <a href="https://wa.me/919840000000?text=Hi%20KVN%2C%20please%20share%20my%20booking%20reference." target="_blank" rel="noopener">Ask us on WhatsApp</a> or <a href="tel:+919840000000">call the venue</a>.</p>
+  </section>
+
+  <!-- BOOKING -->
+  <section class="card hidden" id="bookingView">
+    <div class="bk-head">
+      <div class="bk-date"><b id="bDay"></b><small id="bMon"></small></div>
+      <div class="t"><h2 id="bTitle"></h2><div class="when" id="bWhen"></div><div class="pills" id="bPills"></div></div>
+      <button class="signout" id="signout" type="button">Not you?</button>
+    </div>
+
+    <div class="sec">
+      <h3>How can we help?</h3>
+      <p class="small">Choose what you need. Our team will confirm it here and may call you.</p>
+      <div class="cats" id="cats"></div>
+      <form class="form" id="reqForm" novalidate>
+        <h4 id="fTitle"></h4>
+        <div id="slotWrap" class="hidden"><label>For which part of the day?</label><div class="slotsel" id="slotSel"></div></div>
+        <div id="ratingWrap" class="hidden"><label>Your rating</label><div class="stars" id="stars"></div></div>
+        <div class="grid2" id="whenWrap">
+          <div><label for="fWhen" id="fWhenLbl">When / where</label><input id="fWhen" maxlength="120" placeholder="e.g. 6:30 pm at the main gate"></div>
+          <div><label for="fPeople" id="fPeopleLbl">How many</label><input id="fPeople" type="number" inputmode="numeric" min="0" max="10000" placeholder="e.g. 40"></div>
+        </div>
+        <label for="fDetails" id="fDetailsLbl">Details</label>
+        <textarea id="fDetails" maxlength="1500"></textarea>
+        <div class="chipsugg" id="sugg"></div>
+        <label for="fName">Your name</label><input id="fName" autocomplete="name" maxlength="80">
+        <button class="btn wide" id="sendBtn" type="submit">Send request</button>
+        <div id="reqMsg"></div>
+      </form>
+    </div>
+
+    <div class="sec">
+      <h3>Your requests</h3>
+      <div class="reqs" id="reqs"></div>
+    </div>
+
+    <div class="contact">
+      <a class="btn light" href="tel:+919840000000">Call the venue</a>
+      <a class="btn gold" href="https://wa.me/919840000000" target="_blank" rel="noopener">WhatsApp us</a>
+    </div>
+  </section>
+</main>
+<footer>© <span id="yr">2026</span> KVN Weddings &amp; Conventions · Velappanchavadi, Chennai</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SVG = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const CATS = {
+  valet: { t: 'Valet parking', s: 'Drivers to park guests\u2019 cars', ic: SVG('<path d="M5 17h14M6 17l1.5-5h9L18 17M8 12l1-3h6l1 3"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>'),
+    when: 'From what time / which gate', people: 'Approx. number of cars', ph: 'e.g. Guests arrive from 6 pm. VIP cars at the front entrance.', sugg: ['VIP parking near the entrance', 'Bus / van parking', 'Parking for vendors'] },
+  accessibility: { t: 'Wheelchair & help', s: 'Wheelchairs, ramps, seating', ic: SVG('<circle cx="12" cy="4" r="2"/><path d="M12 6v6h5l2 6"/><path d="M8 10a6 6 0 1 0 8 8"/>'),
+    when: 'Arrival time', people: 'Wheelchairs needed', ph: 'e.g. Two elderly guests need wheelchairs from the car to the hall, and front-row seating.', sugg: ['Help from the car to the hall', 'Front-row seating', 'Accessible restroom nearby'] },
+  food: { t: 'Food & catering', s: 'Menu, timings, special diets', ic: SVG('<path d="M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 21V3c-2 1-3 4-3 7s1 4 3 4"/>'),
+    when: 'Serving time', people: 'Number of plates', ph: 'e.g. 20 Jain meals, no onion/garlic. Breakfast at 7 am for the family.', sugg: ['Jain / no onion-garlic meals', 'Diabetic-friendly options', 'Kids\u2019 meals', 'Tea & snacks on arrival'] },
+  decor: { t: 'Decoration', s: 'Stage, flowers, entrance', ic: SVG('<path d="M12 7c1.5-3 6-3 6 1 0 3-6 7-6 7s-6-4-6-7c0-4 4.5-4 6-1z"/><path d="M12 15v6M9 21h6"/>'),
+    when: 'Setup time', people: '', ph: 'e.g. Flower arch at the entrance, our decorator arrives at 3 pm.', sugg: ['Our own decorator will come', 'Entrance flower arch', 'Photo-booth corner'] },
+  av: { t: 'Sound, lights & AV', s: 'Mics, music, projector', ic: SVG('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>'),
+    when: 'Needed from', people: 'Mics needed', ph: 'e.g. 2 wireless mics and a projector for a slideshow at 8 pm.', sugg: ['Projector & screen', 'Extra wireless mics', 'Live band setup'] },
+  other: { t: 'Something else', s: 'Rooms, power backup, anything', ic: SVG('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
+    when: 'When', people: 'How many', ph: 'Tell us what you need.', sugg: ['Changing room for the bride / groom', 'Extra chairs', 'Early access for setup'] },
+  feedback: { t: 'Feedback', s: 'Tell us how we did', ic: SVG('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),
+    ph: 'What did you like? What could we do better?', sugg: [] }
+};
+const STATUS = { new: 'Sent', acknowledged: 'Confirmed', done: 'Done', declined: 'Not possible' };
+let sb = null; // created after the deferred Supabase script has loaded
+const SAVE = 'kvn-my-booking';
+let me = null, data = null, cat = null, rating = 0, slotRef = null;
+
+function msg(el, text, ok) { $(el).innerHTML = text ? `<div class="msg ${ok ? 'ok' : 'err'}">${esc(text)}</div>` : ''; }
+function busy(b, on, t) { b.disabled = on; if (on) { b.dataset.l = b.innerHTML; b.innerHTML = `<span class="spin"></span>${t}`; } else if (b.dataset.l) b.innerHTML = b.dataset.l; }
+const fmt = (k, o) => new Date(k + 'T00:00:00').toLocaleDateString('en-IN', o);
+
+async function lookup(ref, phone, quiet) {
+  if (!sb) return msg('findMsg', 'Online requests are unavailable right now. Please call the venue.');
+  const r = await sb.rpc('client_booking', { p_ref: ref, p_phone: phone });
+  if (r.error) { if (!quiet) msg('findMsg', /function/i.test(r.error.message) ? 'Online requests are not switched on yet. Please call or WhatsApp the venue.' : r.error.message); return false; }
+  if (!r.data) { if (!quiet) msg('findMsg', 'We couldn\u2019t find that booking. Check the reference (like KVN-0001) and use the phone number on the booking.'); return false; }
+  me = { ref: ref.trim().toUpperCase(), phone }; data = r.data;
+  try { sessionStorage.setItem(SAVE, JSON.stringify(me)); } catch (e) {}
+  showBooking();
+  return true;
+}
+
+$('findForm').onsubmit = async e => {
+  e.preventDefault(); msg('findMsg', '');
+  const ref = $('ref').value.trim(), phone = $('phone').value.trim();
+  if (!/^kvn-?\d{1,6}$/i.test(ref)) return msg('findMsg', 'The reference looks like KVN-0001.');
+  if (phone.replace(/\D/g, '').length < 10) return msg('findMsg', 'Please enter the 10-digit phone number.');
+  const b = $('findBtn'); busy(b, true, 'Opening…');
+  await lookup(ref.toUpperCase().replace(/^KVN-?/, 'KVN-'), phone);
+  busy(b, false);
+};
+
+function showBooking() {
+  const bs = data.bookings, first = bs[0], d = new Date(first.date + 'T00:00:00');
+  $('findView').classList.add('hidden'); $('bookingView').classList.remove('hidden');
+  $('bDay').textContent = d.getDate();
+  $('bMon').textContent = d.toLocaleDateString('en-IN', { month: 'short' });
+  const names = [...new Set(bs.map(b => b.event_name).filter(Boolean))];
+  $('bTitle').textContent = names.join(' & ') || 'Your celebration at KVN';
+  const past = d < new Date(new Date().toDateString());
+  $('bWhen').textContent = fmt(first.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (first.customer_name && first.customer_name.length > 1 ? ` · ${first.customer_name}` : '');
+  $('bPills').innerHTML = bs.map(b => `<span class="pill ${b.slot === 'evening' ? 'pm' : ''}">${b.slot === 'morning' ? 'Morning' : 'Evening'} · ${esc(b.booking_ref)}</span>`).join('');
+  if (!$('fName').value && first.customer_name && first.customer_name.length > 1) $('fName').value = first.customer_name;
+  // after the event, lead with feedback
+  const order = past ? ['feedback', 'valet', 'accessibility', 'food', 'decor', 'av', 'other'] : ['valet', 'accessibility', 'food', 'decor', 'av', 'other', 'feedback'];
+  $('cats').innerHTML = order.map(k => `<button type="button" class="cat" data-c="${k}"><span class="ic">${CATS[k].ic}</span><b>${CATS[k].t}</b><small>${CATS[k].s}</small></button>`).join('');
+  $('cats').querySelectorAll('.cat').forEach(c => c.onclick = () => pick(c.dataset.c));
+  slotRef = slotRef && bs.some(b => b.booking_ref === slotRef) ? slotRef : first.booking_ref;
+  $('slotWrap').classList.toggle('hidden', bs.length < 2);
+  $('slotSel').innerHTML = bs.map(b => `<button type="button" data-r="${esc(b.booking_ref)}" class="${b.booking_ref === slotRef ? 'on' : ''}">${b.slot === 'morning' ? 'Morning' : 'Evening'}${b.event_name ? ' · ' + esc(b.event_name) : ''}</button>`).join('');
+  $('slotSel').querySelectorAll('button').forEach(x => x.onclick = () => { slotRef = x.dataset.r; $('slotSel').querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); });
+  renderReqs();
+}
+
+function pick(k) {
+  cat = k; rating = 0; const c = CATS[k];
+  $('cats').querySelectorAll('.cat').forEach(x => x.classList.toggle('on', x.dataset.c === k));
+  $('reqForm').classList.add('on'); msg('reqMsg', '');
+  $('fTitle').textContent = k === 'feedback' ? 'Share your feedback' : c.t;
+  const fb = k === 'feedback';
+  $('ratingWrap').classList.toggle('hidden', !fb);
+  $('whenWrap').classList.toggle('hidden', fb);
+  $('fWhenLbl').textContent = c.when || 'When';
+  $('fPeople').parentElement.classList.toggle('hidden', !c.people);
+  $('fPeopleLbl').textContent = c.people || '';
+  $('fDetailsLbl').textContent = fb ? 'Your comments' : 'Details';
+  $('fDetails').placeholder = c.ph;
+  $('sendBtn').textContent = fb ? 'Send feedback' : 'Send request';
+  $('stars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`).join('');
+  $('stars').querySelectorAll('button').forEach(b => b.onclick = () => { rating = +b.dataset.n; $('stars').querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.n <= rating)); });
+  $('sugg').innerHTML = (c.sugg || []).map(s => `<button type="button">${esc(s)}</button>`).join('');
+  $('sugg').querySelectorAll('button').forEach(b => b.onclick = () => { const t = $('fDetails'); t.value = (t.value ? t.value.replace(/\s*$/, '') + '\n' : '') + b.textContent; t.focus(); });
+  setTimeout(() => $('reqForm').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+}
+
+$('reqForm').onsubmit = async e => {
+  e.preventDefault(); msg('reqMsg', '');
+  const details = $('fDetails').value.trim(), people = $('fPeople').value ? parseInt($('fPeople').value, 10) : null;
+  if (cat === 'feedback' && !rating && !details) return msg('reqMsg', 'Please choose a rating or write a comment.');
+  if (cat !== 'feedback' && !details && people == null) return msg('reqMsg', 'Please add a few details so our team knows what to arrange.');
+  const b = $('sendBtn'); busy(b, true, 'Sending…');
+  const r = await sb.rpc('client_add_request', { p_ref: slotRef || me.ref, p_phone: me.phone, p_category: cat, p_details: details || null,
+    p_needed_at: cat === 'feedback' ? null : ($('fWhen').value.trim() || null), p_people: cat === 'feedback' ? null : people,
+    p_rating: cat === 'feedback' ? (rating || null) : null, p_name: $('fName').value.trim() || null });
+  busy(b, false);
+  if (r.error) return msg('reqMsg', r.error.message);
+  $('fDetails').value = ''; $('fWhen').value = ''; $('fPeople').value = '';
+  const fb = cat === 'feedback';
+  cat = null; $('reqForm').classList.remove('on'); $('cats').querySelectorAll('.cat').forEach(x => x.classList.remove('on'));
+  await lookup(me.ref, me.phone, true);
+  const top = document.querySelector('#reqs .req');
+  if (top) { top.scrollIntoView({ behavior: 'smooth', block: 'center' }); top.style.boxShadow = '0 0 0 3px rgba(232,165,46,.5)'; }
+  toastOk(fb ? 'Thank you for your feedback!' : 'Request sent. Our team will confirm it here.');
+};
+function toastOk(t) { const d = document.createElement('div'); d.className = 'msg ok'; d.textContent = t; d.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;box-shadow:0 14px 30px rgba(0,0,0,.15);max-width:calc(100% - 32px)'; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
+
+function renderReqs() {
+  const list = data.requests || [], multi = data.bookings.length > 1;
+  const slotOf = ref => (data.bookings.find(b => b.booking_ref === ref) || {}).slot;
+  $('reqs').innerHTML = list.length ? list.map(r => {
+    const c = CATS[r.category] || CATS.other;
+    const extra = [r.needed_at, r.people != null ? `${r.people} ${r.category === 'valet' ? 'cars' : r.category === 'food' ? 'plates' : ''}`.trim() : '', multi ? (slotOf(r.booking_ref) === 'evening' ? 'Evening' : 'Morning') : ''].filter(Boolean).map(esc).join(' · ');
+    return `<div class="req"><span class="ic">${c.ic}</span><div class="tx"><b>${c.t}${r.rating ? ' · ' + '★'.repeat(r.rating) : ''}</b>${extra ? `<div class="meta">${extra}</div>` : ''}${r.details ? `<p>${esc(r.details)}</p>` : ''}
+      <div class="meta">Sent ${new Date(r.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</div>
+      ${r.response ? `<div class="reply"><b>KVN:</b> ${esc(r.response)}</div>` : ''}</div>
+      ${r.category === 'feedback' ? '' : `<span class="st ${esc(r.status)}">${STATUS[r.status] || esc(r.status)}</span>`}</div>`;
+  }).join('') : '<div class="empty">No requests yet. Choose an option above to send one.</div>';
+}
+
+$('signout').onclick = () => { try { sessionStorage.removeItem(SAVE); } catch (e) {} me = null; data = null; $('bookingView').classList.add('hidden'); $('findView').classList.remove('hidden'); $('phone').value = ''; };
+
+window.addEventListener('DOMContentLoaded', async () => {
+  if (window.supabase && window.KVN_SUPABASE_URL) sb = supabase.createClient(window.KVN_SUPABASE_URL, window.KVN_SUPABASE_ANON_KEY, { auth: { persistSession: false, storageKey: 'kvn-client' } });
+  const q = new URLSearchParams(location.search);
+  if (q.get('ref')) $('ref').value = q.get('ref').toUpperCase();
+  let saved = null; try { saved = JSON.parse(sessionStorage.getItem(SAVE) || 'null'); } catch (e) {}
+  if (saved && (!q.get('ref') || q.get('ref').toUpperCase() === saved.ref)) { $('ref').value = saved.ref; $('phone').value = saved.phone; await lookup(saved.ref, saved.phone, true); }
+  else if (q.get('ref')) $('phone').focus();
+  // refresh statuses when the client comes back to the tab
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && me) lookup(me.ref, me.phone, true); });
+});
+</script>
+</body>
+</html>

@@ -51,3 +51,19 @@ The manager app works on the old database, but shows a banner until this one-tim
 | Staff | View calendar and bookings; update enquiries (called / follow-up). Cannot book or cancel |
 
 Cancelling a booking or declining/cancelling an enquiry always asks for a reason; it is stored in the history and shown in Bookings → Cancelled.
+
+## v4: client requests & feedback (`/my-booking`)
+Clients open **/my-booking** (linked from the website menu, contact section and footer), enter their booking reference (`KVN-0001`) and the phone number on the booking, and can:
+- ask for **valet parking, wheelchair / accessibility help, food & catering, decoration, sound / AV** or anything else, with a time and a count,
+- leave **feedback** with a 1–5 star rating,
+- see each request's status (Sent, Confirmed, Done, Not possible) and the venue's reply.
+
+**Setup:** Supabase → SQL Editor → run `KVN_V4_CLIENT_REQUESTS.sql` (after the v3 migration; safe to run again). Until it is run, the page tells clients to call or WhatsApp, and the manager app hides the feature.
+
+**In the manager app:**
+- Booking editor → **Share with client** sends a WhatsApp message with the booking reference and the `/my-booking?ref=…` link.
+- **Bookings → Client requests**: to-do list, feedback with average rating, finished requests. Buttons: Confirm, Mark done, Not possible (needs a reply), Reply.
+- New requests appear in **Today → Needs attention**, as a live notification, in the date's editor, and in **History → Client requests**.
+- Staff can handle requests (they have the "handle enquiries" right).
+
+Security: clients never get table access. Two functions (`client_booking`, `client_add_request`) check the reference and phone on every call, show only the client's own date and first name, and limit how many requests can be sent.

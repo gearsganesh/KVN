@@ -1,6 +1,16 @@
 {
   "rewrites": [
-    { "source": "/admin", "destination": "/manager.html" },
-    { "source": "/manager", "destination": "/manager.html" }
+    {
+      "source": "/admin",
+      "destination": "/manager.html"
+    },
+    {
+      "source": "/manager",
+      "destination": "/manager.html"
+    },
+    {
+      "source": "/my-booking",
+      "destination": "/my-booking.html"
+    }
   ]
 }

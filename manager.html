@@ -312,6 +312,19 @@ textarea{min-height:80px;resize:vertical}
 .slotpill.morning{background:#fff3d6;color:#9a6510}.slotpill.evening{background:var(--wine);color:#fde9be}
 .ref{font:700 .66rem 'Manrope';color:var(--muted);letter-spacing:.04em}
 .due{font:800 .62rem 'Manrope';color:var(--danger)}
+.req{display:flex;gap:12px;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line);margin-bottom:8px;position:relative;overflow:hidden}
+.req::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--marigold))}
+.req .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#fff3d6;color:var(--marigold-deep);flex-shrink:0;font-size:1.1rem}
+.req .tx{flex:1;min-width:0}
+.req .tx b{display:block}
+.req .tx small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+.req .tx p{margin:6px 0 0;font-size:.86rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.req .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.req .stars{color:var(--marigold);letter-spacing:2px}
+.req.closed{opacity:.72}
+.req .st{align-self:flex-start}
+.go{font:700 .72rem 'Manrope';color:var(--wine);background:none;border:0;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px}
+.st.rq-new{--c:#c48317}.st.rq-acknowledged{--c:#2f6690}.st.rq-done{--c:#3f7a2a}.st.rq-declined{--c:#8a7f74}
 .why{font-size:.76rem;background:#fff6e0;border-left:3px solid var(--marigold);padding:4px 8px;border-radius:0 8px 8px 0;color:#6b4a0e}
 
 /* TEAM / PROFILE */
@@ -604,6 +617,8 @@ const ROLE_PERMS = {
   manager: ["edit_bookings", "cancel_bookings", "manage_enquiries", "view_log", "export"],
   staff: ["manage_enquiries"]
 };
+const REQ_CAT = { valet: ["Valet parking", "🚗"], accessibility: ["Wheelchair & help", "♿"], food: ["Food & catering", "🍽"], decor: ["Decoration", "💐"], av: ["Sound, lights & AV", "🎤"], other: ["Other request", "✦"], feedback: ["Feedback", "★"] };
+const REQ_ST = { new: ["New", "#c48317"], acknowledged: ["Confirmed", "#2f6690"], done: ["Done", "#3f7a2a"], declined: ["Not possible", "#8a7f74"] };
 const CANCEL_REASONS = ["Customer cancelled", "Date changed by customer", "Advance not paid", "Double booking / entry error", "Venue / maintenance issue"];
 const DECLINE_REASONS = ["Date not available", "Budget mismatch", "No response from customer", "Booked elsewhere", "Duplicate enquiry"];
 const FIELD_LABELS = { event_name: "event", customer_name: "customer", customer_phone: "phone", guest_count: "guests", booking_source: "source", manager_notes: "notes", advance_amount: "advance", total_amount: "total", date: "date", slot: "slot" };
@@ -630,6 +645,7 @@ const LOG_STYLE = {
   muhurtham_added: ["#b38b12", "#fff6d8", I.star], muhurtham_removed: ["#8a7f74", "#f4efe6", I.star],
   note_updated: ["#6f5b62", "#f4efe6", I.edit], login: ["#6f5b62", "#f4efe6", I.key], export: ["#6f5b62", "#f4efe6", I.key],
   member_invited: ["#6b1637", "#fbe9ef", I.user], member_joined: ["#6b1637", "#fbe9ef", I.user], role_changed: ["#6b1637", "#fbe9ef", I.user],
+  request_received: ["#c48317", "#fff3d6", I.inbox], feedback_received: ["#b38b12", "#fff6d8", I.star], request_status: ["#2f6690", "#eaf2f9", I.check],
   member_disabled: ["#a2361e", "#fdeee9", I.user], member_enabled: ["#3f7a2a", "#eef6e6", I.user], invite_revoked: ["#8a7f74", "#f4efe6", I.user]
 };
 
@@ -637,7 +653,7 @@ const LOG_STYLE = {
 let view = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let rows = {}, mus = {}, bookings = {}, enqs = [], enqDates = {}, calForEnq = {}, selected = null;
 let appStarted = false, realtimeChannel = null, deferredInstallPrompt = null, me = null, V3 = true;
-let filter = "open", bkView = "upcoming", dirty = false, upcoming = [], recentLog = [];
+let filter = "open", bkView = "upcoming", dirty = false, upcoming = [], recentLog = [], reqs = [], REQ = true;
 
 /* ---------- helpers ---------- */
 const key = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -796,7 +812,7 @@ async function enter(user) {
   $("login").classList.add("hidden"); $("app").classList.remove("hidden");
   $("legacyBanner").classList.toggle("hidden", V3);
   applyRights();
-  await Promise.all([loadMonth(), loadEnquiries(), loadBookings(), loadRecent()]);
+  await Promise.all([loadMonth(), loadEnquiries(), loadBookings(), loadRecent(), loadRequests()]);
   renderToday();
   startRealtime();
   if (V3) sb.rpc("log_event", { p_action: "login", p_summary: "Signed in" }).then(() => {});
@@ -833,6 +849,8 @@ function startRealtime() {
     .on("postgres_changes", { event: "*", schema: "public", table: "calendar_dates" }, () => { t2 = later(() => { loadMonth(); loadBookings(); }, t2); })
     .on("postgres_changes", { event: "*", schema: "public", table: "booking_details" }, () => { t2 = later(() => { loadMonth(); loadBookings(); }, t2); })
     .on("postgres_changes", { event: "*", schema: "public", table: "muhurtham_dates" }, () => { t2 = later(loadMonth, t2); })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "booking_requests" }, p => { toast(`${REQ_CAT[p?.new?.category]?.[0] || "Request"} from ${p?.new?.contact_name || "a client"}`); try { navigator.vibrate?.(80); } catch (e) {} loadRequests(); })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "booking_requests" }, () => loadRequests())
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "activity_log" }, () => { t3 = later(() => { loadRecent(); if (!$("historyTab").classList.contains("hidden")) loadHistory(true); }, t3); })
     .subscribe(status => setLive(status === "SUBSCRIBED", status === "SUBSCRIBED" ? "Live · synced" : "Reconnecting…"));
 }
@@ -882,6 +900,8 @@ async function renderToday() {
   if (clashes.length) items.push({ n: clashes.length, c: "#a2361e", t: "Enquiries for dates already booked", s: "Let these customers know or suggest another date", go: () => { filter = "open"; showTab("enquiryTab"); renderEnquiries(); } });
   const stale = enqs.filter(e => OPEN.includes(e.status || "new") && e.event_date < t);
   if (stale.length) items.push({ n: stale.length, c: "#8a7f74", t: "Open enquiries for past dates", s: "Close them as declined to keep the list clean", go: () => { filter = "open"; $("sort").value = "date"; showTab("enquiryTab"); renderEnquiries(); } });
+  const newReq = reqs.filter(r => r.status === "new" && r.category !== "feedback");
+  if (newReq.length) items.push({ n: newReq.length, c: "#6b1637", t: `Client request${newReq.length > 1 ? "s" : ""} to confirm`, s: newReq.slice(0, 2).map(r => `${REQ_CAT[r.category]?.[0]} · ${fmt(r.event_date, { day: "numeric", month: "short" })}`).join(" · "), go: () => { bkView = "requests"; showTab("bookingTab"); renderBookings(); } });
   const soon = upcoming.filter(b => b.date <= addDays(t, 14));
   const dues = soon.filter(b => b.total_amount && Number(b.total_amount) > Number(b.advance_amount || 0));
   if (dues.length) items.push({ n: dues.length, c: "#7a4cc2", t: "Balance due in the next 2 weeks", s: dues.slice(0, 2).map(b => `${fmt(b.date, { day: "numeric", month: "short" })}: ${money(b.total_amount - (b.advance_amount || 0))}`).join(" · "), go: () => { bkView = "upcoming"; showTab("bookingTab"); renderBookings(); } });
@@ -925,7 +945,7 @@ async function loadRecent() {
 }
 function renderRecent() { if (!V3 || !can("view_log")) return; $("recent").innerHTML = recentLog.length ? recentLog.map(l => logHtml(l)).join("") : '<div class="small" style="padding:10px 0">No activity yet. Every booking, change and cancellation will appear here.</div>'; }
 
-const H_CATS = [["all", "All"], ["booking", "Bookings"], ["cancel", "Cancellations"], ["enquiry", "Enquiries"], ["muhurtham", "Muhurtham"], ["team", "Team"], ["auth", "Sign-ins"]];
+const H_CATS = [["all", "All"], ["booking", "Bookings"], ["cancel", "Cancellations"], ["enquiry", "Enquiries"], ["muhurtham", "Muhurtham"], ["request", "Client requests"], ["team", "Team"], ["auth", "Sign-ins"]];
 let hCat = "all", hRows = [], hPage = 0;
 const H_PAGE = 100;
 async function loadHistory(reset) {
@@ -1093,7 +1113,7 @@ function slotHtml(slot, r, ro) {
         <div class="balance" data-bal></div>` : ""}
         <div class="full"><label class="lbl">Notes for the team</label><textarea data-f="manager_notes" placeholder="Menu, decor, timings, anything the team should know…" ${dis}>${esc(ex.manager_notes)}</textarea></div>
         ${ex.enquiry_id ? '<div class="link-note">Came from a website enquiry.</div>' : ""}
-        ${ex.date && V3 && can("edit_bookings") ? `<div class="slot-actions"><button type="button" class="btn light sm" data-move>${I.move}Move to another date</button>${ex.customer_phone ? `<a class="btn light sm" href="tel:${esc(ex.customer_phone)}">${I.phone}Call</a><a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${waNum(ex.customer_phone)}">${I.wa}</a>` : ""}</div>` : ""}
+        ${ex.date ? `<div class="slot-actions">${V3 && can("edit_bookings") ? `<button type="button" class="btn light sm" data-move>${I.move}Move to another date</button>` : ""}${ex.customer_phone ? `<a class="btn light sm" href="tel:${esc(ex.customer_phone)}">${I.phone}Call</a>` : ""}${ex.booking_ref && ex.customer_phone && REQ ? `<a class="btn green sm" target="_blank" rel="noopener" href="${shareLink(ex)}" title="Send the booking reference and the requests page to the client">${I.wa}Share with client</a>` : ex.customer_phone ? `<a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${waNum(ex.customer_phone)}">${I.wa}</a>` : ""}</div>` : ""}
       </div></div></div></div>`;
 }
 
@@ -1116,6 +1136,7 @@ async function openDate(k, keepOpen) {
     <div class="switch"><div><b>❋ Muhurtham date</b><small>${mus[k]?.admin_override != null ? "Set manually by the team" : mus[k] ? "From the muhurtham calendar" : "Not in the muhurtham calendar"}</small></div><label class="tog"><input type="checkbox" id="muTog" ${muOn ? "checked" : ""} ${can("edit_muhurtham") ? "" : "disabled"} aria-label="Muhurtham date"><span></span></label></div>
     ${slotHtml("morning", r, ro)}${slotHtml("evening", r, ro)}
     ${dayEnqs.length ? `<div class="date-enq"><h4>Open enquiries for this date</h4>${dayEnqs.map(e => `<div class="mini"><div class="who"><b>${esc(e.name)}</b><small>${esc(e.slot)} · ${esc(e.event_type)} · ${esc(STATUS[e.status || "new"]?.label)}</small></div><a class="btn light sm" href="tel:${esc(e.phone)}" aria-label="Call">${I.phone}</a>${can("edit_bookings") ? `<button class="btn gold sm" data-confirm="${e.id}">Confirm</button>` : ""}</div>`).join("")}</div>` : ""}
+    ${REQ && reqs.some(q => q.event_date === k) ? `<div class="date-enq"><h4>Client requests for this date</h4><div id="dayReqs"></div></div>` : ""}
     <label class="lbl" for="editNote">Note for the whole day</label><textarea id="editNote" placeholder="Anything about this date…" ${ro ? "disabled" : ""}>${esc(r.manager_note || "")}</textarea>
     ${r.updated_at ? `<div class="updated">Last changed ${ago(r.updated_at)}</div>` : ""}
     ${V3 && can("view_log") ? '<div class="day-log"><h4>History for this date</h4><div id="dayLog" class="small">Loading…</div></div>' : ""}
@@ -1125,6 +1146,7 @@ async function openDate(k, keepOpen) {
   $("edClose").onclick = closeEditor;
   ed.querySelectorAll("[data-confirm]").forEach(b => b.onclick = () => setStatus(b.dataset.confirm, "confirmed", b));
   ed.querySelectorAll("[data-move]").forEach(b => b.onclick = () => moveBooking(k, b.closest(".slot").dataset.slot));
+  if ($("dayReqs")) { $("dayReqs").innerHTML = reqs.filter(q => q.event_date === k).map(q => reqHtml(q, true)).join(""); wireReqs($("dayReqs")); }
   if (V3 && can("view_log")) sb.from("activity_log").select("*").eq("event_date", k).order("created_at", { ascending: false }).limit(30).then(({ data }) => {
     const el = $("dayLog"); if (!el || ed.dataset.k !== k) return;
     el.innerHTML = (data || []).length ? data.map(l => logHtml(l, true)).join("") : "Nothing recorded for this date yet.";
@@ -1307,6 +1329,74 @@ async function setStatus(id, status, el) {
   if (status === "confirmed" || e?.status === "confirmed") { await Promise.all([loadMonth(), loadBookings()]); if (selected && $("editor").dataset.k) openDate(selected, true); }
 }
 
+/* ---------- CLIENT REQUESTS ---------- */
+const SITE = location.origin;
+function shareLink(b) {
+  const when = `${fmt(b.date, { weekday: "short", day: "numeric", month: "long", year: "numeric" })}, ${b.slot === "morning" ? "morning" : "evening"}`;
+  const text = `Hello ${(b.customer_name || "").split(" ")[0] || ""}, your booking at KVN Weddings & Conventions is confirmed.\n\n${b.event_name ? b.event_name + "\n" : ""}${when}\nBooking reference: ${b.booking_ref}\n\nNeed valet parking, wheelchair help, food changes or anything else? Tell us here (use this reference and your phone number):\n${SITE}/my-booking?ref=${b.booking_ref}`;
+  return `https://wa.me/${waNum(b.customer_phone)}?text=${encodeURIComponent(text)}`;
+}
+async function loadRequests() {
+  if (!V3) { REQ = false; return; }
+  const { data, error } = await sb.from("booking_requests").select("*").order("created_at", { ascending: false }).limit(400);
+  if (error) { REQ = false; return; }
+  REQ = true; reqs = data || [];
+  const n = reqs.filter(r => r.status === "new" && r.category !== "feedback").length;
+  if (appStarted) {
+    if (!$("bookingTab").classList.contains("hidden")) renderBookings();
+    if (!$("todayTab").classList.contains("hidden")) renderToday();
+    if (selected && $("dayReqs")) { $("dayReqs").innerHTML = reqs.filter(q => q.event_date === selected).map(q => reqHtml(q, true)).join(""); wireReqs($("dayReqs")); }
+  }
+  return n;
+}
+function reqHtml(r, compact) {
+  const [label, ic] = REQ_CAT[r.category] || REQ_CAT.other, [stl, c] = REQ_ST[r.status] || REQ_ST.new, fb = r.category === "feedback";
+  const meta = [r.needed_at, r.people != null ? r.people + (r.category === "valet" ? " cars" : r.category === "food" ? " plates" : r.category === "accessibility" ? " wheelchairs" : "") : ""].filter(Boolean).map(esc).join(" · ");
+  const canE = can("manage_enquiries");
+  return `<div class="req ${["done", "declined"].includes(r.status) || fb ? "closed" : ""}" style="--c:${fb ? "#d4af37" : c}"><span class="ic">${ic}</span><div class="tx">
+    <b>${label}${fb && r.rating ? ` <span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>` : ""}</b>
+    <small>${esc(r.contact_name || "Client")} · ${compact ? "" : `<button class="go" data-open="${r.event_date}">${fmtShort(r.event_date)}</button> `}${r.slot === "morning" ? "Morning" : "Evening"} · ${esc(r.booking_ref)} · sent ${ago(r.created_at)}</small>
+    ${meta ? `<small>${meta}</small>` : ""}${r.details ? `<p>${esc(r.details)}</p>` : ""}
+    ${r.response ? `<div class="why" style="margin-top:6px">Reply to client: ${esc(r.response)}</div>` : ""}
+    ${!fb && canE ? `<div class="acts">${r.status !== "acknowledged" && r.status !== "done" ? `<button class="btn sm" data-rq="${r.id}" data-s="acknowledged">Confirm</button>` : ""}${r.status !== "done" ? `<button class="btn light sm" data-rq="${r.id}" data-s="done">Mark done</button>` : ""}${r.status === "new" ? `<button class="btn light sm" data-rq="${r.id}" data-s="declined">Not possible</button>` : ""}<button class="btn light sm" data-rq="${r.id}" data-s="reply">Reply</button></div>` : ""}
+    </div>${fb ? "" : `<span class="st" style="--c:${c}">${stl}</span>`}</div>`;
+}
+function wireReqs(root) { root.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => setReq(b.dataset.rq, b.dataset.s)); }
+async function setReq(id, status) {
+  const r = reqs.find(x => x.id === id); if (!r) return;
+  let response = null;
+  const label = REQ_CAT[r.category]?.[0] || "Request";
+  if (status === "declined" || status === "reply" || status === "acknowledged") {
+    const d = await dialog({
+      title: status === "declined" ? "Not possible" : status === "reply" ? "Reply to client" : "Confirm request",
+      text: `${label} · ${r.contact_name || "Client"}. ${status === "declined" ? "Tell the client why; they will see this on their booking page." : "Optional message the client will see on their booking page."}`,
+      reasons: status === "declined" ? ["Not available on that date", "Please call us to discuss", "Outside venue policy"] : ["Arranged, see you on the day", "Our team will call you to confirm details", "Done, thank you for letting us know"],
+      reasonRequired: status !== "acknowledged", placeholder: "Message to the client", ok: status === "declined" ? "Send" : status === "reply" ? "Send reply" : "Confirm", danger: status === "declined"
+    });
+    if (!d) return;
+    response = d.reason || null;
+    if (status === "reply") status = r.status === "new" ? "acknowledged" : r.status;
+  }
+  const { error } = await sb.rpc("set_request_status", { p_id: id, p_status: status, p_response: response });
+  if (error) return toast(error.message, true);
+  toast(`${label} → ${REQ_ST[status][0]}`);
+  await Promise.all([loadRequests(), loadRecent()]);
+}
+function renderRequestList() {
+  const q = $("bq").value.trim().toLowerCase();
+  let list = reqs;
+  if (q) list = list.filter(r => [r.contact_name, r.booking_ref, r.details, r.needed_at, REQ_CAT[r.category]?.[0], r.event_date].join(" ").toLowerCase().includes(q));
+  const tk = todayKey();
+  const open = list.filter(r => r.category !== "feedback" && ["new", "acknowledged"].includes(r.status)).sort((a, b) => (a.status === "new" ? 0 : 1) - (b.status === "new" ? 0 : 1) || a.event_date.localeCompare(b.event_date));
+  const fbs = list.filter(r => r.category === "feedback");
+  const closed = list.filter(r => r.category !== "feedback" && !["new", "acknowledged"].includes(r.status));
+  const avg = fbs.filter(r => r.rating).reduce((a, r, _, arr) => a + r.rating / arr.length, 0);
+  const sec = (t, items, note) => items.length ? `<div class="bk-group"><h3>${t}<span>${note || items.length}</span></h3>${items.map(r => reqHtml(r)).join("")}</div>` : "";
+  $("bookings").innerHTML = (sec("To do", open) + sec("Feedback", fbs, avg ? `${avg.toFixed(1)} ★ average · ${fbs.length}` : "") + sec("Finished", closed)) ||
+    `<div class="empty-state">${q ? "No requests match your search." : "No client requests yet. Use “Share with client” on a booking to send them the link."}</div>`;
+  wireReqs($("bookings"));
+}
+
 /* ---------- BOOKINGS ---------- */
 let pastB = null, cancelledB = null;
 async function loadBookings() {
@@ -1317,9 +1407,11 @@ async function loadBookings() {
   renderBookings();
 }
 async function renderBookings() {
-  const views = [["upcoming", "Upcoming"], ["past", "Past"]].concat(V3 && can("view_log") ? [["cancelled", "Cancelled"]] : []);
-  $("bkChips").innerHTML = views.map(([v, l]) => `<button class="chip ${bkView === v ? "on" : ""}" data-v="${v}">${l}${v === "upcoming" ? ` <em>${upcoming.length}</em>` : ""}</button>`).join("");
+  const views = [["upcoming", "Upcoming"]].concat(REQ ? [["requests", "Client requests"]] : [], [["past", "Past"]], V3 && can("view_log") ? [["cancelled", "Cancelled"]] : []);
+  const openReq = reqs.filter(r => r.status === "new" && r.category !== "feedback").length;
+  $("bkChips").innerHTML = views.map(([v, l]) => `<button class="chip ${bkView === v ? "on" : ""}" data-v="${v}">${l}${v === "upcoming" ? ` <em>${upcoming.length}</em>` : v === "requests" && openReq ? ` <em>${openReq} new</em>` : ""}</button>`).join("");
   $("bkChips").querySelectorAll(".chip").forEach(c => c.onclick = () => { bkView = c.dataset.v; renderBookings(); });
+  if (bkView === "requests") return renderRequestList();
   let list;
   if (bkView === "upcoming") list = upcoming;
   else if (bkView === "past") {
@@ -1409,7 +1501,7 @@ $("exportBtn").onclick = () => {
 };
 
 /* ---------- MISC ---------- */
-async function refreshAll(quiet) { await Promise.all([loadMonth(), loadEnquiries(), loadBookings(), loadRecent()]); if (!$("todayTab").classList.contains("hidden")) renderToday(); if (!quiet) toast("Refreshed"); }
+async function refreshAll(quiet) { await Promise.all([loadMonth(), loadEnquiries(), loadBookings(), loadRecent(), loadRequests()]); if (!$("todayTab").classList.contains("hidden")) renderToday(); if (!quiet) toast("Refreshed"); }
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; $("installBtn").classList.remove("hidden"); });
 $("installBtn").onclick = async () => { if (!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; $("installBtn").classList.add("hidden"); };
