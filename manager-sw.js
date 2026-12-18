@@ -1,12 +1,12 @@
-const CACHE = "kvn-manager-v1";
+const CACHE = "kvn-manager-v2";
 const APP_SHELL = [
   "/manager.html",
   "/config.js",
   "/manager-manifest.json",
-  "/assets/logo.webp",
-  "/assets/kvn-header-logo.png",
-  "/assets/kvn-icon-192.png",
-  "/assets/kvn-icon-512.png"
+  "/assets/js/kvn-bg.js",
+  "/assets/img/logo-192.webp",
+  "/assets/img/icon-192.png",
+  "/assets/img/icon-512.png"
 ];
 
 self.addEventListener("install", event => {
