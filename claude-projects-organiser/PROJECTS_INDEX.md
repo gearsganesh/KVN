@@ -7,7 +7,7 @@ Built 18 Dec 2026 from:
 
 **Not covered:** ordinary claude.ai chat conversations. No tool here can read them. If some projects exist only there, list them and they can be added to the right folder.
 
-**Total: 24 individual projects in 7 groups.**
+**Total: 24 individual projects in 7 groups. Group 01 (Gearsmotortune) is split into 4 parts: A business & software, B embedded electronics, C 3D printing, D workshop diagnostics.**
 - 9 active / in progress
 - 13 built and deployed (dormant)
 - 2 planned
@@ -16,28 +16,55 @@ Target layout on your PC: `E:\claude projects\<group>\<project>\`. Run `organise
 
 ---
 
-## 01 · Gearsmotortune: automotive workshop & hardware (all for Gearsmotortune)
+## 01 · Gearsmotortune: automotive workshop & hardware
 
-The ESP32, ELM327, Pi 4, Pi Zero, K-TAG/KESS, ThinkDiag and 3D printer all serve this business. Several chats mix these devices together, so they are split out here.
+Everything in this group serves the Gearsmotortune business. The mixed chats (3D printer, ELM327, 2.8" TFT, ESP32, Pi) are split into 4 parts. Each project lists the hardware, software and printed pieces it is made of.
 
-| # | Project | Hardware / stack | Status | Where it lives |
+### Part A · Business & software (`01-Gearsmotortune\A-Business-Software`)
+
+| # | Project | Status | Made of | Where |
 |---|---|---|---|---|
-| 1 | **Gearsmotortune website** | Static site on Vercel, Media Room subdomain | 🔵 ACTIVE | GitHub `Gearsmotortune` (main + development) |
-| 2 | **Gearsmotortune head-unit app** | Android APK v0.10.0 (TS18 head unit), Race ECU dashboard, OBD mapping | 🟢 Built | `D:\Projects\Headunit ts18\1 - App (final APK)\` |
-| 3 | **ESP32 OBD cluster** | ESP32 + 2.8" TFT + XPT2046 touch + BLE ELM327, LVGL 9 | 🟢 Working on bench | `D:\claude-work\esp32 obd\` and Pi `~/apps/esp32-obd` |
-| 4 | **Nova-box: Pi 4 master hub** | Pi 4 (192.168.0.132), PlatformIO, Pi Connect, OctoPrint | 🟢 Running | Pi 4 + `~/catalog/repos` (17 repos) |
-| 5 | **Wireless 3D printer control** | Ender 3 V2 + OctoPrint on the Pi, PrusaSlicer/OpenSCAD on the PC | 🟡 Working; print issues | Pi scripts + `D:\claude-work\printer-projects\*.ini` |
-| 6 | **3D print: TFT/ESP32 enclosure** | Bezel + body | 🟡 Bezel done; body print failing | `D:\claude-work\printer-projects\tft-esp32-case\` |
-| 7 | **3D print: compact Pi 4 case** | Holds Pi 4, 2.8" TFT on top, ESP32 + Pi Zero in the base; 92×66×51 mm | 🔵 Design rendered; STLs not exported | `D:\claude-work\printer-projects\pi4-case\` |
-| 8 | **Pi Zero slave modules** | Pi Zero W / 2W payloads from the catalog | ⚪ Planned | Pi `~/catalog/repos` |
-| 9 | **Software-based workshop: ECU tuning & diagnostics** | K-TAG/KESS on USB, ThinkDiag Bluetooth, laptop software | 🔵 STARTED 18 Dec | Laptop |
+| 1 | **Gearsmotortune website** | 🔵 ACTIVE | Static site on Vercel + Media Room subdomain; content (services: hybrid/EV battery restoration, DEF/EGR); Race-ECU-style cluster section; free app download page | GitHub `Gearsmotortune` (main + development) |
+| 2 | **Gearsmotortune head-unit app** | 🟢 Built | Android APK v0.10.0 for TS18 head unit; Race ECU dark theme; OBD PID decode + channel table; Etios Liva drivetrain constants | `D:\Projects\Headunit ts18\1 - App (final APK)\` |
 
-Notes for this group:
-- **Project 3:** the GitHub repo `esp32-obd-cluster` exists but is **EMPTY**. The code lives only on the PC and on the Pi. Push it.
-- **Project 4:** the module catalog has 17 repos: OBD (WiCAN, ELMduino), CAN tools, Wi-Fi/BLE tools and Pi Zero payloads.
-- **Project 5:** the nozzle sags under load. A PID autotune is still pending your approval.
-- **Project 7:** a 3-part stack (base, deck, lid). Its fit is untested.
-- **Open request on project 1:** a futuristic redesign; services content (hybrid/EV battery restoration, DEF/EGR); a Race-ECU-style cluster on the site; a free app download.
+Open requests on project 1: the futuristic redesign, the new services content, a Race-ECU cluster built from project 2's design, and project 2's APK offered as a free download.
+
+### Part B · Embedded electronics (`01-Gearsmotortune\B-Embedded-Electronics`)
+
+| # | Project | Status | Made of | Where |
+|---|---|---|---|---|
+| 3 | **ESP32 OBD cluster** | 🟢 Working on bench | **Hardware:** ESP32 (CH340), 2.8" TPM408 TFT (320×240 landscape), XPT2046 touch, BLE ELM327 adapter. **Firmware:** PlatformIO, LVGL 9 + LovyanGFX + NimBLE. **UI:** Race ECU page, sporty colours, tap-left/right paging, read/clear codes. **Profile:** Etios Liva (redline 4500) | `D:\claude-work\esp32 obd\` + Pi `~/apps/esp32-obd` |
+| 4 | **Nova-box: Pi 4 master hub** | 🟢 Running | Pi 4 (Debian 13, 192.168.0.132) as build/flash host; PlatformIO venv; Raspberry Pi Connect (remote desktop + shell); hosts OctoPrint for part C; module catalog of 17 repos (OBD, CAN, Wi-Fi/BLE, IT tools, Pi Zero payloads) | Pi `~/apps`, `~/catalog/repos` |
+| 5 | **Pi Zero slave modules** | ⚪ Planned | Pi Zero W / 2W flashed from the hub's catalog | Pi `~/catalog/repos` |
+
+The GitHub repo `esp32-obd-cluster` is **EMPTY**, so project 3's code is not backed up. Push it.
+
+### Part C · 3D printing (`01-Gearsmotortune\C-3D-Printing`)
+
+| # | Project | Status | Made of | Where |
+|---|---|---|---|---|
+| 6 | **Wireless 3D printer setup** | 🟡 Working; print issues | Creality Ender 3 V2 (metal extruder arm); OctoPrint 2.0.3 on the Pi (temperature polling, serial log); PrusaSlicer 2.9.8 + OpenSCAD on the PC; PLA profiles `ender3v2_pla(_slow).ini`; Pi push/flush/cycle scripts | Pi `~` + `D:\claude-work\printer-projects\` |
+| 7 | **TFT/ESP32 enclosure** (for project 3) | 🟡 Bezel done; body failing | Bezel ✅; body (many G-code variants, under-extrusion/feed issues) | `D:\claude-work\printer-projects\tft-esp32-case\` |
+| 8 | **Compact Pi 4 case** (for projects 3–5) | 🔵 Design rendered | 3 printed parts: base (ESP32 + Pi Zero), deck (Pi 4), lid (2.8" TFT); 92×66×51 mm; `pi4_case.scad` + renders; STLs not exported yet | `D:\claude-work\printer-projects\pi4-case\` |
+
+Printer to-dos: a PID autotune (waiting for your approval), drying the filament, and fixing the extruder feed.
+
+### Part D · Workshop diagnostics & ECU tuning (`01-Gearsmotortune\D-Workshop-Diagnostics`)
+
+| # | Project | Status | Made of | Where |
+|---|---|---|---|---|
+| 9 | **ECU tuning & diagnostics: software-based workshop** | 🔵 STARTED 18 Dec | K-TAG/KESS ECU programmer (standalone + laptop software); ThinkDiag Bluetooth scan tool; ELM327 adapter (shared with project 3); service lines: hybrid/EV battery restoration, DEF/EGR work | Laptop |
+
+### How the parts connect
+
+```
+A  Website ──shows──> app download + cluster demo <── A  Head-unit app (Race ECU design)
+                                                          │ design reused
+B  Pi 4 hub ──builds/flashes──> ESP32 OBD cluster <──────┘
+      │  └──> Pi Zero modules         ▲ ELM327 (also used in D)
+      └──hosts OctoPrint──> C  3D printer ──prints──> enclosure / Pi 4 case (for B)
+D  K-TAG + ThinkDiag ──> workshop services listed on A website
+```
 
 ## 02 · KVN Group
 

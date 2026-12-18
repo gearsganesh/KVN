@@ -22,15 +22,15 @@ $GH = 'https://github.com/gearsganesh'
 
 # Group\Project = @{ repo = 'name' ; local = @('paths to copy') ; pi = @('remote paths') ; cloud = 'backup subfolder' ; note = '...' }
 $P = [ordered]@{
- '01-Gearsmotortune-Automotive\01-gearsmotortune-website'   = @{ repo='Gearsmotortune'; note='Business website. ACTIVE: futuristic redesign, services, Race-ECU cluster, free app download.' }
- '01-Gearsmotortune-Automotive\02-headunit-app'             = @{ local=@('D:\Projects\Headunit ts18'); note='Gearsmotortune head-unit Android app (APK 0.10.0), Race ECU dashboard.' }
- '01-Gearsmotortune-Automotive\03-esp32-obd-cluster'        = @{ repo='esp32-obd-cluster'; local=@('D:\claude-work\esp32 obd'); pi=@('~/apps/esp32-obd'); note='ESP32 + 2.8in TFT + BLE ELM327 cluster (LVGL). GitHub repo is EMPTY: push this code.' }
- '01-Gearsmotortune-Automotive\04-nova-box-pi4-hub'         = @{ pi=@('~/catalog/CATALOG.md','~/*.sh'); note='Pi 4 master hub: PlatformIO, Pi Connect, OctoPrint, 17-repo module catalog in ~/catalog/repos (not copied, 2 GB).' }
- '01-Gearsmotortune-Automotive\05-3d-printer-octoprint'     = @{ local=@('D:\claude-work\printer-projects\ender3v2_pla.ini','D:\claude-work\printer-projects\ender3v2_pla_slow.ini'); note='Ender 3 V2 via OctoPrint on the Pi. Pi push/flush scripts are under 04 when -IncludePi is used.' }
- '01-Gearsmotortune-Automotive\06-3d-tft-esp32-enclosure'   = @{ local=@('D:\claude-work\printer-projects\tft-esp32-case'); note='Bezel printed OK; body print had feed problems.' }
- '01-Gearsmotortune-Automotive\07-3d-pi4-compact-case'      = @{ local=@('D:\claude-work\printer-projects\pi4-case'); note='Stacked Pi4 + TFT + ESP32 + Pi Zero case, 92x66x51 mm. Next: approve design, export STLs.' }
- '01-Gearsmotortune-Automotive\08-pi-zero-slave-modules'    = @{ note='Planned. Payload repos live on the Pi in ~/catalog/repos.' }
- '01-Gearsmotortune-Automotive\09-ecu-tuning-ktag-thinkdiag'= @{ note='Started 18 Dec 2026: K-TAG/KESS on USB + ThinkDiag BT; software workshop.' }
+ '01-Gearsmotortune\A-Business-Software\01-gearsmotortune-website'   = @{ repo='Gearsmotortune'; note='Business website. ACTIVE: futuristic redesign, services, Race-ECU cluster, free app download.' }
+ '01-Gearsmotortune\A-Business-Software\02-headunit-app'             = @{ local=@('D:\Projects\Headunit ts18'); note='Gearsmotortune head-unit Android app (APK 0.10.0), Race ECU dashboard.' }
+ '01-Gearsmotortune\B-Embedded-Electronics\03-esp32-obd-cluster'        = @{ repo='esp32-obd-cluster'; local=@('D:\claude-work\esp32 obd'); pi=@('~/apps/esp32-obd'); note='ESP32 + 2.8in TFT + BLE ELM327 cluster (LVGL). GitHub repo is EMPTY: push this code.' }
+ '01-Gearsmotortune\B-Embedded-Electronics\04-nova-box-pi4-hub'         = @{ pi=@('~/catalog/CATALOG.md','~/*.sh'); note='Pi 4 master hub: PlatformIO, Pi Connect, OctoPrint, 17-repo module catalog in ~/catalog/repos (not copied, 2 GB).' }
+ '01-Gearsmotortune\C-3D-Printing\06-3d-printer-octoprint'     = @{ local=@('D:\claude-work\printer-projects\ender3v2_pla.ini','D:\claude-work\printer-projects\ender3v2_pla_slow.ini'); note='Ender 3 V2 via OctoPrint on the Pi. Pi push/flush scripts are under B\04 when -IncludePi is used.' }
+ '01-Gearsmotortune\C-3D-Printing\07-tft-esp32-enclosure'   = @{ local=@('D:\claude-work\printer-projects\tft-esp32-case'); note='Bezel printed OK; body print had feed problems.' }
+ '01-Gearsmotortune\C-3D-Printing\08-pi4-compact-case'      = @{ local=@('D:\claude-work\printer-projects\pi4-case'); note='Stacked Pi4 + TFT + ESP32 + Pi Zero case, 92x66x51 mm. Next: approve design, export STLs.' }
+ '01-Gearsmotortune\B-Embedded-Electronics\05-pi-zero-slave-modules'    = @{ note='Planned. Payload repos live on the Pi in ~/catalog/repos.' }
+ '01-Gearsmotortune\D-Workshop-Diagnostics\09-ecu-tuning-ktag-thinkdiag'= @{ note='Started 18 Dec 2026: K-TAG/KESS on USB + ThinkDiag BT; software workshop.' }
  '02-KVN-Group\10-kvn-weddings-conventions'                 = @{ repo='KVN'; note='Public site + manager PWA. Branch claude/intelligent-bohr-kenpfy awaiting merge.' }
  '02-KVN-Group\11-kvnhub-corporate'                         = @{ repo='KVNhub'; note='KVN Group corporate site (Next.js).' }
  '02-KVN-Group\12-varadharaja-cinemas'                      = @{ repo='Varadarajacinemas'; cloud='varadharaja-cinemas'; note='Cinema site. Branch claude/optimistic-turing-a283n9 awaiting merge. Roadmap doc in _cloud-backup.' }
