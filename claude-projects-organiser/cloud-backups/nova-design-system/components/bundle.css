@@ -1,0 +1,41 @@
+/* NOVA — static renditions of the EmulationStation theme elements (sizes are device px on the 720px screen) */
+body { margin: 0; font-family: var(--font-sans); font-weight: 700; background: var(--void); color: var(--ink); }
+.nv-screen {
+  position: relative; overflow: hidden; background-color: var(--void);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--space-grid) var(--space-grid);
+}
+.nv-screen.nv-glow-tr::before, .nv-screen.nv-glow-c::before {
+  content: ""; position: absolute; pointer-events: none; border-radius: var(--radius-ring);
+  background: radial-gradient(closest-side, var(--glow-core), var(--glow) 45%, transparent);
+  opacity: .9;
+}
+.nv-screen.nv-glow-tr::before { width: 420px; height: 420px; right: -150px; top: -170px; }
+.nv-screen.nv-glow-c::before { width: 520px; height: 420px; left: 50%; top: 50%; transform: translate(-50%, -55%); }
+.nv-screen > * { position: relative; }
+.nv-edge-bar { height: var(--edge-bar); background: var(--cyan); }
+.nv-header { padding: 21px var(--space-edge) 0; }
+.nv-system-name { font-size: 29px; line-height: 36px; text-transform: uppercase; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nv-rule { position: relative; height: var(--rule); margin-top: 26px; background: linear-gradient(90deg, var(--track), var(--track)); }
+.nv-rule > i { position: absolute; left: 0; top: 0; bottom: 0; width: 139px; background: var(--cyan); }
+.nv-list { list-style: none; margin: 0; padding: 0 var(--space-list); }
+.nv-list li { height: var(--row-select); line-height: var(--row-select); padding: 0 var(--space-list); font-size: 23px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nv-list li[aria-selected="true"] { background: var(--selector); color: var(--white); }
+.nv-desc { font-size: 18px; line-height: 26px; color: var(--body); text-align: center; }
+.nv-media { aspect-ratio: 4 / 3; background: var(--panel); border: 1px solid var(--track); display: grid; place-items: center; color: var(--muted); font-family: var(--font-mono); font-weight: 400; font-size: 13px; letter-spacing: .3em; text-transform: uppercase; }
+.nv-brand { font-size: 29px; line-height: 36px; color: var(--cyan); }
+.nv-brand.nv-brand-system { font-size: 26px; color: var(--steel); }
+.nv-carousel-logo { font-size: 72px; line-height: 72px; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); text-align: center; }
+.nv-system-info { font-size: 29px; line-height: 36px; color: var(--cyan); }
+.nv-indicator { position: relative; width: 400px; max-width: 80%; height: var(--rule); margin: 0 auto; background: var(--track-light); }
+.nv-indicator > i { position: absolute; left: 35%; width: 30%; top: 0; bottom: 0; background: var(--cyan); }
+.nv-menu { background: var(--panel); }
+.nv-menu-title { font-size: 28px; line-height: 40px; color: var(--ink); text-align: center; padding: 12px var(--space-edge); text-transform: uppercase; }
+.nv-menu-row { display: flex; justify-content: space-between; gap: 16px; font-size: 28px; line-height: 40px; padding: 4px var(--space-edge); color: var(--ink); border-top: 1px solid var(--edge-glow); }
+.nv-menu-row b { font-weight: 700; color: var(--cyan); }
+.nv-menu-row[aria-selected="true"] { background: var(--selector); }
+.nv-menu-footer { font-size: 21px; line-height: 32px; color: var(--cyan); padding: 10px var(--space-edge); text-align: center; }
+.nv-clock { font-size: 29px; line-height: 42px; color: var(--cyan); text-align: right; font-variant-numeric: tabular-nums; padding: 0 var(--space-edge); }
+.nv-spaced { font-family: var(--font-mono); font-weight: 400; font-size: 18px; letter-spacing: .3em; text-transform: uppercase; color: var(--steel); }

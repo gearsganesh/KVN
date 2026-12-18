@@ -1,0 +1,64 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Screens": {
+      "files": {
+        "nova-bg-list.png": {
+          "blob": "976e501c72979ff3c54b0b87a49b4a4e",
+          "name": "nova-bg-list.png",
+          "size": 42048,
+          "type": "image/png"
+        },
+        "nova-bg-system.png": {
+          "blob": "3a8439ae9e09cc79792f73b7a11a4f38",
+          "name": "nova-bg-system.png",
+          "size": 93241,
+          "type": "image/png"
+        },
+        "nova-boot-logo.png": {
+          "blob": "dfcd341f7a15622ea991152939d601e4",
+          "name": "nova-boot-logo.png",
+          "size": 139892,
+          "type": "image/png"
+        },
+        "nova-loading.png": {
+          "blob": "16b507d61759d184db8f30ed3a3680c2",
+          "name": "nova-loading.png",
+          "size": 112693,
+          "type": "image/png"
+        }
+      },
+      "name": "Screens",
+      "order": [
+        "nova-boot-logo.png",
+        "nova-loading.png",
+        "nova-bg-system.png",
+        "nova-bg-list.png"
+      ],
+      "tile": "l"
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-12-04T11:10:00Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [
+    "Screens"
+  ],
+  "lastChange": {
+    "at": "2026-12-04T11:10:00Z",
+    "by": "Ganesh",
+    "note": "Extracted from the NOVA ArkOS theme, boot logo and loading screen on the SD card",
+    "via": "Claude Code"
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "Nova",
+  "sections": {},
+  "title": "NOVA Design System"
+}
