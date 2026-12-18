@@ -575,7 +575,7 @@ textarea{min-height:80px;resize:vertical}
 
 <script>
 const configured = window.KVN_SUPABASE_URL && !window.KVN_SUPABASE_URL.includes("YOUR-") && window.KVN_SUPABASE_ANON_KEY && !window.KVN_SUPABASE_ANON_KEY.includes("YOUR-");
-const sb = configured ? supabase.createClient(window.KVN_SUPABASE_URL, window.KVN_SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "kvn-manager-auth" } }) : null;
+const sb = configured ? supabase.createClient(window.KVN_SUPABASE_URL, window.KVN_SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "kvn-manager-auth" } }) : null;
 const MANAGER_AUTH_KEY = "kvn-manager-authorized";
 const $ = id => document.getElementById(id);
 
@@ -708,7 +708,7 @@ $("otpStart").onsubmit = async e => {
 };
 async function sendCode() {
   const b = $("sendBtn"); busy(b, true, "Sending code…");
-  const { error } = await sb.auth.signInWithOtp({ ...otpTarget, options: { shouldCreateUser: true } });
+  const { error } = await sb.auth.signInWithOtp({ ...otpTarget, options: { shouldCreateUser: true, ...(otpTarget.email ? { emailRedirectTo: location.origin + location.pathname } : {}) } });
   busy(b, false);
   if (error) {
     const hint = otpTarget.phone ? " Phone codes need an SMS provider set up in Supabase; try your email instead." : "";
@@ -717,7 +717,7 @@ async function sendCode() {
   $("sentTo").textContent = otpTarget.email || otpTarget.phone;
   $("otpStart").classList.add("hidden"); $("otpVerify").classList.remove("hidden"); $("modeSwitch").classList.add("hidden");
   resendAt = Date.now() + 30000; tickResend();
-  loginMsg("Code sent. It may take a minute to arrive.", true);
+  loginMsg(otpTarget.email ? "Sent. Type the code from the email, or just tap the sign-in link in it." : "Code sent. It may take a minute to arrive.", true);
   setTimeout(() => $("code").focus(), 50);
 }
 function tickResend() { const s = Math.ceil((resendAt - Date.now()) / 1000); const b = $("resend"); b.disabled = s > 0; b.textContent = s > 0 ? `Resend in ${s}s` : "Resend code"; if (s > 0) setTimeout(tickResend, 1000); }
@@ -776,6 +776,7 @@ async function loadProfile(user) {
   return { ...p, user_id: user.id, role: p.role === "admin" ? "owner" : p.role, permissions: p.active ? ["view", ...(p.role === "admin" ? ROLE_PERMS.owner : ROLE_PERMS.manager)].filter(x => x !== "view_log" && x !== "manage_team") : [] };
 }
 async function enter(user) {
+  if (/access_token|error_description/.test(location.hash)) history.replaceState(null, "", location.pathname);
   if (appStarted) return;
   const uid = user?.id || (await sb.auth.getUser()).data.user?.id;
   if (!uid) return;
