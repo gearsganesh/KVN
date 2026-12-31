@@ -481,6 +481,21 @@ footer{padding:28px 20px;color:var(--muted);font-size:.8rem;background:rgba(253,
   .mpick{padding:16px}
   .mpick-grid button{padding:14px 4px;font-size:.82rem}
 }
+/* ===== VIDEO TOUR ===== */
+.tour{padding-bottom:0}
+.tour .section-sub{margin-bottom:40px}
+.tour-frame{position:relative;max-width:900px;margin:auto;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:var(--wine-ink);box-shadow:var(--shadow)}
+.tour-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tour-play{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;display:grid;place-content:center;justify-items:center;gap:14px;color:#fff8ea;background:linear-gradient(180deg,rgba(36,7,15,.18),rgba(36,7,15,.55));transition:background .4s}
+.tour-play[hidden]{display:none}
+.tour-play i{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;color:var(--wine-deep);background:linear-gradient(135deg,var(--marigold),var(--gold-soft));box-shadow:0 0 0 10px rgba(240,214,137,.18),0 18px 44px rgba(0,0,0,.4);transition:transform .4s var(--ease)}
+.tour-play:hover i{transform:scale(1.07)}
+.tour-play svg{width:34px;height:34px;margin-left:5px}
+.tour-play b{font:800 .8rem 'Manrope',sans-serif;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.tour-play:focus-visible{outline-offset:-6px;border-radius:22px}
+.no-js .tour-play{display:none}
+@media(max-width:700px){.tour-frame{border-radius:16px}.tour-play i{width:66px;height:66px}.tour-play svg{width:28px;height:28px}.tour-play{gap:10px}}
+
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   [data-reveal]{opacity:1;transform:none}
@@ -636,6 +651,16 @@ footer{padding:28px 20px;color:var(--muted);font-size:.8rem;background:rgba(253,
     <div><b>Catering up to 200</b><span>For private &amp; corporate events</span></div>
   </div>
 </header>
+
+<section id="tour" class="wrap tour">
+  <div class="eyebrow" data-reveal>Step Inside</div>
+  <h2 class="section-title" data-reveal style="--d:1">Take a <em>Video Tour</em></h2>
+  <p class="section-sub" data-reveal style="--d:2">See the halls, the chandeliers and the entrance in under half a minute.</p>
+  <div class="tour-frame" data-reveal>
+    <video id="tourVideo" preload="none" playsinline muted controls poster="assets/img/tour-poster.webp" width="1280" height="720" aria-label="Video tour of KVN Weddings &amp; Conventions, no sound"><source src="assets/video/kvn-tour-720.mp4" type="video/mp4"></video>
+    <button class="tour-play" id="tourPlay" type="button" aria-label="Play the video tour, 27 seconds, no sound"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></i><b>Watch the tour</b></button>
+  </div>
+</section>
 
 <section id="about" class="wrap">
   <div class="eyebrow" data-reveal>The KVN Experience</div>
@@ -1376,6 +1401,18 @@ window.addEventListener('DOMContentLoaded', () => {
   mo.observe($('availability'));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { cache.clear(); loadCalendar(); } });
 });
+
+/* Video tour: nothing is downloaded until the visitor taps play */
+(() => {
+  const v = document.getElementById('tourVideo'), b = document.getElementById('tourPlay');
+  if (!v || !b) return;
+  v.controls = false;
+  b.addEventListener('click', () => {
+    b.hidden = true; v.controls = true; v.focus({ preventScroll: true });
+    const p = v.play(); if (p) p.catch(() => {});
+  });
+  v.addEventListener('ended', () => { v.controls = false; v.load(); b.hidden = false; });
+})();
 </script>
 </body>
 </html>
